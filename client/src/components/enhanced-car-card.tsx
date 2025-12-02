@@ -167,7 +167,7 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
       pickupTime: booking?.startTime || "",
       returnDate: booking?.endDate || "",
       returnTime: booking?.endTime || "",
-      cost: details.cost || "",
+      cost: details.cost || details.totalCost || "",
       notes: booking?.notes || "",
     });
     setShowEditDialog(true);
@@ -290,10 +290,10 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
                   </div>
                 )}
                 
-                {details.cost && (
+                {(details.cost || details.totalCost) && (
                   <div>
                     <div className="text-gray-600 dark:text-gray-400 text-xs">Cost</div>
-                    <div className="font-medium text-gray-900 dark:text-gray-100">{details.cost}</div>
+                    <div className="font-medium text-gray-900 dark:text-gray-100">{details.currency || 'USD'} {parseFloat(String(details.cost || details.totalCost)).toFixed(2)}</div>
                   </div>
                 )}
               </div>

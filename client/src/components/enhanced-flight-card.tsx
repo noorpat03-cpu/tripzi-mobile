@@ -1111,7 +1111,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                       notes: booking.notes || "",
                       airlineIata: airlineIata,
                       aircraft: aircraft,
-                      cost: details.cost || "",
+                      cost: details.cost || details.totalCost || "",
                       currency: details.currency || "USD",
                     });
                     setShowEditDialog(true);
@@ -1878,11 +1878,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 </div>
               )}
 
-              {/* Cost */}
-              {details.cost && parseFloat(details.cost) > 0 && (
+              {/* Cost - Read from either 'cost' (manual edit) or 'totalCost' (AI import) */}
+              {(details.cost || details.totalCost) && parseFloat(String(details.cost || details.totalCost)) > 0 && (
                 <div className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                  <span>Cost: {details.currency || 'USD'} {parseFloat(details.cost).toFixed(2)}</span>
+                  <span>Cost: {details.currency || 'USD'} {parseFloat(String(details.cost || details.totalCost)).toFixed(2)}</span>
                 </div>
               )}
             </div>

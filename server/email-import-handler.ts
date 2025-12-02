@@ -325,6 +325,14 @@ export async function handleEmailImportFromGmail(
                   console.error(`⚠️ Failed to initialize tracking for flight ${insertedBooking.id}:`, trackingError);
                 }
               }
+              
+              // Auto-create expense if booking has cost data
+              try {
+                const { createExpenseFromBooking } = await import('./ai-email-parser');
+                await createExpenseFromBooking(insertedBooking, userId, storage);
+              } catch (expenseError) {
+                console.error(`⚠️ Failed to create expense for booking ${insertedBooking.id}:`, expenseError);
+              }
             } catch (insertError) {
               console.error(`❌ Failed to insert booking ${dbBooking.confirmationNumber}:`, insertError);
             }

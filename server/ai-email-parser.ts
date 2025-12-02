@@ -951,3 +951,76 @@ If no valid booking found, return: []`;
     return dbBookings;
   }
 }
+
+/**
+ * Create an expense record from a travel booking that has cost data
+ * This auto-creates expenses when bookings are imported via email
+ */
+export async function createExpenseFromBooking(
+  booking: any,
+  userId: string,
+  storage: any
+): Promise<void> {
+  try {
+    const details = booking.details || {};
+    const totalCost = details.totalCost || details.cost;
+    const currency = details.currency || 'USD';
+    
+    // Skip if no cost data
+    if (!totalCost || parseFloat(String(totalCost)) <= 0) {
+      console.log(`📋 [Expense] No cost data for booking ${booking.id}, skipping expense creation`);
+      return;
+    }
+    
+    // Map booking type to expense category code (must match expense_categories table)
+    const categoryCodeMap: Record<string, string> = {
+      'flight': 'flights',
+      'hotel': 'hotels',
+      'car': 'transportation',
+      'train': 'transportation',
+      'activity': 'activities'
+    };
+    
+    const categoryCode = categoryCodeMap[booking.type] || 'other';
+    
+    // Get the category ID from the database
+    const expenseCategories = await storage.getExpenseCategories();
+    const category = expenseCategories.find((c: any) => c.code === categoryCode);
+    
+    if (!category) {
+      console.warn(`⚠️ [Expense] Category not found for code: ${categoryCode}`);
+      return;
+    }
+    
+    // Check if expense already exists for this booking
+    const existingExpenses = await storage.getExpensesByUserId(userId);
+    const existingExpense = existingExpenses.find(
+      (e: any) => e.bookingId === booking.id && e.source === 'booking_cost'
+    );
+    
+    if (existingExpense) {
+      console.log(`📋 [Expense] Expense already exists for booking ${booking.id}`);
+      return;
+    }
+    
+    // Create expense record with correct schema
+    const expense = await storage.createExpense({
+      userId,
+      tripId: booking.tripId || null,
+      journeyId: null,
+      bookingId: booking.id,
+      categoryId: category.id,
+      title: booking.title,
+      description: `Imported from ${details.source || 'booking'}`,
+      amount: String(parseFloat(String(totalCost))),
+      currency,
+      expenseDate: booking.startDate,
+      paymentMethod: 'Credit Card',
+      source: 'booking_cost',
+    });
+    
+    console.log(`✅ [Expense] Created expense ${expense.id} for booking ${booking.id}: ${currency} ${totalCost}`);
+  } catch (error) {
+    console.error(`❌ [Expense] Failed to create expense for booking ${booking.id}:`, error);
+  }
+}
