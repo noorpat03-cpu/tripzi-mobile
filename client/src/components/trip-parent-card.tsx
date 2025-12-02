@@ -39,10 +39,8 @@ interface TripParentCardProps {
   bookings: any[];
 }
 
-interface CityGroup {
-  cityName: string;
-  startDate: string;
-  endDate: string;
+interface DateGroup {
+  date: string;
   bookings: any[];
 }
 
@@ -131,91 +129,130 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
     'CDG': 'Paris',
   };
 
-  // Group bookings by city and dates
-  const groupBookingsByCity = (): CityGroup[] => {
-    const cityGroups: { [key: string]: CityGroup } = {};
+  // Helper to parse time strings to minutes for sorting
+  const parseTimeToMinutes = (timeStr: string | null | undefined): number => {
+    if (!timeStr) return 1440; // No time = end of day
+    const ampmMatch = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (ampmMatch) {
+      let hours = parseInt(ampmMatch[1], 10);
+      const minutes = parseInt(ampmMatch[2], 10);
+      const isPM = ampmMatch[3].toUpperCase() === 'PM';
+      if (isPM && hours !== 12) hours += 12;
+      if (!isPM && hours === 12) hours = 0;
+      return hours * 60 + minutes;
+    }
+    const militaryMatch = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+    if (militaryMatch) {
+      return parseInt(militaryMatch[1], 10) * 60 + parseInt(militaryMatch[2], 10);
+    }
+    return 1440;
+  };
+
+  // Get booking time with fallbacks
+  const getBookingTime = (booking: any): string | null => {
+    if (booking.startTime) return booking.startTime;
+    if (booking.type === 'flight') {
+      return booking.details?.departure?.time || booking.departure_time || booking.departureTime || null;
+    }
+    if (booking.type === 'hotel') {
+      return booking.details?.checkInTime || booking.checkInTime || null;
+    }
+    return booking.start_time || null;
+  };
+
+  // Get city name from booking
+  const getBookingCity = (booking: any): string => {
+    if (booking.type === 'hotel') {
+      return extractCityName(booking.location || booking.title);
+    } else if (booking.type === 'flight') {
+      const departureCity = booking.details?.departure?.city || '';
+      if (departureCity) return extractCityName(departureCity);
+      const fromAirport = booking.details?.fromAirport || booking.details?.departure?.airport || '';
+      return airportToCity[fromAirport] || fromAirport || 'In Transit';
+    } else if (booking.type === 'car') {
+      if (booking.location) return extractCityName(booking.location);
+      const pickupCity = booking.details?.pickupCity || booking.details?.pickupLocation || '';
+      return pickupCity ? extractCityName(pickupCity) : 'Unknown';
+    } else if (booking.type === 'train') {
+      const arrivalCity = booking.details?.arrivalCity || booking.details?.arrivalStation || booking.location || '';
+      return arrivalCity ? extractCityName(arrivalCity) : 'Unknown';
+    } else if (booking.type === 'activity') {
+      return booking.location ? extractCityName(booking.location) : 'Unknown';
+    }
+    return 'Unknown';
+  };
+
+  // Group bookings by DATE (not city) for chronological timeline
+  const groupBookingsByDate = (): DateGroup[] => {
+    const dateGroups: { [date: string]: DateGroup } = {};
+    const timelineItems: any[] = [];
     
     bookings.forEach((booking) => {
-      // Extract city from location or notes
-      let cityName = 'Unknown';
+      // Add the main booking event
+      timelineItems.push({
+        ...booking,
+        _sortDate: booking.startDate,
+        _sortTime: getBookingTime(booking),
+        _eventType: booking.type === 'hotel' ? 'hotel_checkin' : booking.type,
+        _city: getBookingCity(booking),
+      });
       
-      if (booking.type === 'hotel') {
-        // Hotels define the city
-        cityName = extractCityName(booking.location || booking.title);
-      } else if (booking.type === 'flight') {
-        // For flights, use DEPARTURE city for grouping (logical travel flow)
-        // This keeps departure flights with the origin city (e.g., hotel checkout → departure flight)
-        const departureCity = booking.details?.departure?.city || '';
-        const arrivalCity = booking.details?.arrival?.city || '';
-        
-        if (departureCity) {
-          // Use AI-extracted departure city
-          cityName = extractCityName(departureCity);
-        } else {
-          // Fallback: Use departure airport city, map to city name
-          const fromAirport = booking.details?.fromAirport || booking.details?.departure?.airport || '';
-          cityName = airportToCity[fromAirport] || fromAirport || 'In Transit';
-        }
-      } else if (booking.type === 'car') {
-        // Car rentals: Check location field first (simple), then drill into details
-        if (booking.location) {
-          cityName = extractCityName(booking.location);
-        } else {
-          const pickupCity = booking.details?.pickupCity || '';
-          if (pickupCity) {
-            cityName = extractCityName(pickupCity);
-          } else {
-            // Fallback: Try extracting from pickup location address
-            const pickupLocation = booking.details?.pickupLocation || '';
-            if (pickupLocation) {
-              cityName = extractCityName(pickupLocation);
-            }
-          }
-        }
-      } else if (booking.type === 'train') {
-        // Trains: Use arrival city or extract from location
-        const arrivalCity = booking.details?.arrivalCity || booking.details?.arrivalStation || '';
-        if (arrivalCity) {
-          cityName = extractCityName(arrivalCity);
-        } else if (booking.location) {
-          cityName = extractCityName(booking.location);
-        }
-      } else if (booking.type === 'activity') {
-        // Activities: Extract from location
-        if (booking.location) {
-          cityName = extractCityName(booking.location);
-        }
+      // For hotels, also add a checkout event on the endDate
+      if (booking.type === 'hotel' && booking.endDate && booking.endDate !== booking.startDate) {
+        timelineItems.push({
+          ...booking,
+          _sortDate: booking.endDate,
+          _sortTime: '06:00 AM', // Checkout typically in the morning before flights
+          _eventType: 'hotel_checkout',
+          _city: getBookingCity(booking),
+          _isCheckout: true,
+        });
       }
-      
-      const bookingDate = booking.startDate;
-      const key = `${cityName}-${bookingDate}`;
-      
-      if (!cityGroups[key]) {
-        cityGroups[key] = {
-          cityName,
-          startDate: bookingDate,
-          endDate: booking.endDate || bookingDate,
-          bookings: [],
-        };
-      }
-      
-      cityGroups[key].bookings.push(booking);
     });
     
-    // Sort by start date
-    return Object.values(cityGroups).sort((a, b) => 
-      new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-    );
+    // Sort all timeline items by date, then by time
+    timelineItems.sort((a, b) => {
+      const dateCompare = a._sortDate.localeCompare(b._sortDate);
+      if (dateCompare !== 0) return dateCompare;
+      
+      const timeA = parseTimeToMinutes(a._sortTime);
+      const timeB = parseTimeToMinutes(b._sortTime);
+      if (timeA !== timeB) return timeA - timeB;
+      
+      // Same date and time - hotels checkout before flights depart
+      const typePriority: { [key: string]: number } = {
+        'hotel_checkout': 0, // Checkout first
+        'flight': 1,
+        'train': 2,
+        'car': 3,
+        'activity': 4,
+        'hotel_checkin': 5,
+        'restaurant': 6,
+      };
+      return (typePriority[a._eventType] || 99) - (typePriority[b._eventType] || 99);
+    });
+    
+    // Group sorted items by date
+    timelineItems.forEach((item) => {
+      const date = item._sortDate;
+      if (!dateGroups[date]) {
+        dateGroups[date] = { date, bookings: [] };
+      }
+      dateGroups[date].bookings.push(item);
+    });
+    
+    // Return groups sorted by date
+    return Object.values(dateGroups).sort((a, b) => a.date.localeCompare(b.date));
   };
   
-  // Memoize city grouping to prevent infinite re-renders
-  const cityGroups = useMemo(() => groupBookingsByCity(), [bookings]);
+  // Memoize date grouping to prevent infinite re-renders
+  const dateGroups = useMemo(() => groupBookingsByDate(), [bookings]);
   const totalFlights = bookings.filter(b => b.type === 'flight').length;
   const totalHotels = bookings.filter(b => b.type === 'hotel').length;
   const totalTrains = bookings.filter(b => b.type === 'train').length;
   const totalCars = bookings.filter(b => b.type === 'car').length;
   const totalActivities = bookings.filter(b => b.type === 'activity').length;
-  const cities = Array.from(new Set(cityGroups.map(g => g.cityName)));
+  const cities = Array.from(new Set(dateGroups.flatMap(g => g.bookings.map((b: any) => b._city)).filter(Boolean)));
   
   return (
     <>
@@ -422,19 +459,17 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
         </div>
       </Card>
       
-      {/* Child City Cards */}
+      {/* Child Date Cards - Chronological Timeline */}
       {isExpanded && (
         <div className="space-y-6 ml-6 border-l-2 border-sky-200 dark:border-sky-800 pl-6">
-          {cityGroups
+          {dateGroups
             .filter(group => {
-              // If filterType is 'all', show all city groups
               if (filterType === 'all') return true;
-              // Otherwise, only show city groups that have bookings of the selected type
-              return group.bookings.some(b => b.type === filterType);
+              return group.bookings.some((b: any) => b.type === filterType || b._eventType === filterType);
             })
             .map((group, index) => (
-              <CityDateCard 
-                key={`${group.cityName}-${index}`} 
+              <DateCard 
+                key={`${group.date}-${index}`} 
                 group={group}
                 filterType={filterType}
               />
@@ -487,7 +522,91 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
   );
 }
 
-function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterType?: 'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity' }) {
+function DateCard({ group, filterType = 'all' }: { group: DateGroup; filterType?: 'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity' }) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  
+  // Filter bookings by type (bookings are already sorted chronologically from parent)
+  const filteredBookings = group.bookings.filter((booking: any) => {
+    if (filterType === 'all') return true;
+    return booking.type === filterType;
+  });
+  
+  // Get unique cities for this date
+  const citiesForDate = Array.from(new Set(group.bookings.map((b: any) => b._city).filter(Boolean)));
+  
+  return (
+    <Card className="border-sky-200 dark:border-sky-800">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-sky-500" />
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {format(parseISO(group.date), 'EEEE, MMM d')}
+                </h3>
+                {citiesForDate.length > 0 && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {citiesForDate.join(' → ')}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="min-h-[44px] min-w-[44px]"
+            data-testid="button-toggle-date-details"
+          >
+            {isExpanded ? (
+              <ChevronUp className="h-5 w-5" />
+            ) : (
+              <ChevronDown className="h-5 w-5" />
+            )}
+          </Button>
+        </div>
+      </CardHeader>
+      
+      {isExpanded && (
+        <CardContent className="pt-0 space-y-4">
+          {filteredBookings.map((booking: any, index: number) => {
+            // Handle hotel checkout as a special display
+            if (booking._isCheckout) {
+              return (
+                <div key={`checkout-${booking.id}-${index}`} className="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <Hotel className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                  <div>
+                    <p className="font-medium text-amber-900 dark:text-amber-100">Check-out</p>
+                    <p className="text-sm text-amber-700 dark:text-amber-300">{booking.title}</p>
+                  </div>
+                </div>
+              );
+            }
+            
+            // Regular booking cards
+            if (booking.type === 'flight') {
+              return <EnhancedFlightCard key={`${booking.id}-${index}`} booking={booking} showActions={true} />;
+            } else if (booking.type === 'hotel') {
+              return <EnhancedHotelCard key={`${booking.id}-${index}`} booking={booking} showActions={true} />;
+            } else if (booking.type === 'train') {
+              return <EnhancedTrainCard key={`${booking.id}-${index}`} booking={booking} showActions={true} />;
+            } else if (booking.type === 'car') {
+              return <EnhancedCarCard key={`${booking.id}-${index}`} booking={booking} showActions={true} />;
+            } else if (booking.type === 'activity') {
+              return <EnhancedActivityCard key={`${booking.id}-${index}`} booking={booking} showActions={true} />;
+            }
+            return null;
+          })}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+function CityDateCard({ group, filterType = 'all' }: { group: DateGroup; filterType?: 'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity' }) {
   const [isExpanded, setIsExpanded] = useState(true);
   const [useFahrenheit, setUseFahrenheit] = useState(() => {
     const saved = localStorage.getItem('preferredTempUnit');

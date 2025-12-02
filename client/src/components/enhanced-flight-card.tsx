@@ -1227,16 +1227,34 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     </span>
                   </Badge>
                 )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowAddExpenseDialog(true)}
-                  className="h-6 px-2 text-xs"
-                  data-testid="button-add-expense"
-                >
-                  <PlusCircle className="h-3 w-3 mr-1" />
-                  Add Expense
-                </Button>
+                {/* Show existing expense link OR add expense button */}
+                {bookingExpenses.length > 0 ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      // Navigate to expense detail page
+                      const expense = bookingExpenses[0];
+                      window.location.href = `/expenses?bookingId=${bookingId}`;
+                    }}
+                    className="h-6 px-2 text-xs bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"
+                    data-testid="button-view-expense"
+                  >
+                    <Receipt className="h-3 w-3 mr-1" />
+                    ${bookingExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAddExpenseDialog(true)}
+                    className="h-6 px-2 text-xs"
+                    data-testid="button-add-expense"
+                  >
+                    <PlusCircle className="h-3 w-3 mr-1" />
+                    Add Expense
+                  </Button>
+                )}
                 {trackingData?.flights?.some((f: any) => f.bookingId === bookingId) && (
                   <Button
                     variant="ghost"
