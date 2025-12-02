@@ -171,7 +171,8 @@ export async function handleEmailImportFromGmail(
 
     // Use the first registered user (for single-user development)
     const userId = allUsers[0].id;
-    console.log(`✅ Processing email for user: ${userId}`);
+    const userEmail = allUsers[0].email; // Get user's email for confirmation
+    console.log(`✅ Processing email for user: ${userId} (${userEmail})`);
 
     // Extract attachments from Gmail message
     const attachments = await extractGmailAttachments(message);
@@ -194,14 +195,14 @@ export async function handleEmailImportFromGmail(
 
         console.log(`✅ Import complete: ${result.tripsCreated} trips, ${result.bookingsCreated} bookings`);
 
-        // Send confirmation email
-        if (result.success) {
+        // Send confirmation email to USER (not booking sender)
+        if (result.success && userEmail) {
           const duplicatesSkipped = result.errors.find(e => e.includes('Skipped'))
             ? parseInt(result.errors.find(e => e.includes('Skipped'))?.match(/\d+/)?.[0] || '0')
             : 0;
 
           await sendImportConfirmation(
-            fromEmail,
+            userEmail, // FIX: Send to user's email, not booking sender's email
             result.tripsCreated,
             result.bookingsCreated,
             duplicatesSkipped
@@ -275,14 +276,15 @@ export async function handleEmailImportFromGmail(
         
         console.log(`✅ Successfully imported ${totalInserted} bookings from AI-parsed email`);
         
-        // Send confirmation email
-        if (totalInserted > 0) {
+        // Send confirmation email to USER (not booking sender)
+        if (totalInserted > 0 && userEmail) {
           await sendImportConfirmation(
-            fromEmail,
+            userEmail, // FIX: Send to user's email, not booking sender's email
             aiBookings.length, // trips created
             totalInserted, // bookings created
             0 // duplicates skipped
           ).catch(err => console.error('Failed to send confirmation email:', err));
+          console.log(`📧 Confirmation email sent to ${userEmail}`);
         }
         
       } catch (aiError) {
