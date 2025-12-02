@@ -60,6 +60,9 @@ export const users = pgTable("users", {
   gmailRefreshToken: text("gmail_refresh_token"), // OAuth refresh token (encrypted)
   gmailConnectedAt: timestamp("gmail_connected_at"), // When they connected their Gmail
   gmailLastSyncAt: timestamp("gmail_last_sync_at"), // Last time we scanned their Gmail
+  gmailHistoryId: text("gmail_history_id"), // Last processed Gmail historyId for incremental sync
+  gmailWatchExpiration: timestamp("gmail_watch_expiration"), // When the Gmail Watch subscription expires
+  gmailWatchResourceId: text("gmail_watch_resource_id"), // Gmail Watch resource ID for cleanup
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
