@@ -959,9 +959,14 @@ If no valid booking found, return: []`;
 export async function createExpenseFromBooking(
   booking: any,
   userId: string,
-  storage: any
+  _storage: any
 ): Promise<void> {
   try {
+    // Import database and schema directly for expense operations
+    const { db } = await import('./db');
+    const { expenseCategories, expenses } = await import('@shared/schema');
+    const { eq, and } = await import('drizzle-orm');
+    
     const details = booking.details || {};
     const totalCost = details.totalCost || details.cost;
     const currency = details.currency || 'USD';
@@ -984,27 +989,36 @@ export async function createExpenseFromBooking(
     const categoryCode = categoryCodeMap[booking.type] || 'other';
     
     // Get the category ID from the database
-    const expenseCategories = await storage.getExpenseCategories();
-    const category = expenseCategories.find((c: any) => c.code === categoryCode);
+    const categoryResult = await db.select()
+      .from(expenseCategories)
+      .where(eq(expenseCategories.code, categoryCode))
+      .limit(1);
     
-    if (!category) {
+    if (categoryResult.length === 0) {
       console.warn(`⚠️ [Expense] Category not found for code: ${categoryCode}`);
       return;
     }
     
-    // Check if expense already exists for this booking
-    const existingExpenses = await storage.getExpensesByUserId(userId);
-    const existingExpense = existingExpenses.find(
-      (e: any) => e.bookingId === booking.id && e.source === 'booking_cost'
-    );
+    const category = categoryResult[0];
     
-    if (existingExpense) {
+    // Check if expense already exists for this booking
+    const existingExpenseResult = await db.select()
+      .from(expenses)
+      .where(
+        and(
+          eq(expenses.bookingId, booking.id),
+          eq(expenses.source, 'booking_cost')
+        )
+      )
+      .limit(1);
+    
+    if (existingExpenseResult.length > 0) {
       console.log(`📋 [Expense] Expense already exists for booking ${booking.id}`);
       return;
     }
     
     // Create expense record with correct schema
-    const expense = await storage.createExpense({
+    const [expense] = await db.insert(expenses).values({
       userId,
       tripId: booking.tripId || null,
       journeyId: null,
@@ -1017,7 +1031,7 @@ export async function createExpenseFromBooking(
       expenseDate: booking.startDate,
       paymentMethod: 'Credit Card',
       source: 'booking_cost',
-    });
+    }).returning();
     
     console.log(`✅ [Expense] Created expense ${expense.id} for booking ${booking.id}: ${currency} ${totalCost}`);
   } catch (error) {

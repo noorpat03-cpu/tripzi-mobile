@@ -17,6 +17,25 @@ interface UserGmailConnection {
 export class PerUserGmailService {
   private static processedMessageIds = new Map<string, Set<string>>();
 
+  /**
+   * Clear the in-memory processed message cache
+   * This allows reprocessing of previously processed emails
+   */
+  static clearCache(userId?: string): { cleared: number } {
+    if (userId) {
+      const count = this.processedMessageIds.get(userId)?.size || 0;
+      this.processedMessageIds.delete(userId);
+      console.log(`🧹 [Per-User Gmail] Cleared cache for user ${userId}: ${count} message IDs`);
+      return { cleared: count };
+    }
+    
+    let total = 0;
+    this.processedMessageIds.forEach((set) => { total += set.size; });
+    this.processedMessageIds.clear();
+    console.log(`🧹 [Per-User Gmail] Cleared all cache: ${total} message IDs for all users`);
+    return { cleared: total };
+  }
+
   static async processUserEmails(userId: string): Promise<{ processed: number; skipped: number }> {
     try {
       console.log(`📧 [Per-User Gmail] Processing emails for user: ${userId}`);

@@ -243,6 +243,9 @@ export async function handleEmailImportFromGmail(
         let assignedTripName: string | null = null;
         const insertedBookingDetails: BookingDetail[] = [];
         
+        // Track which confirmation numbers have had expenses created (avoid double-counting multi-leg flights)
+        const expenseCreatedForConfirmation = new Set<string>();
+        
         for (const aiBooking of aiBookings) {
           const dbBookings = AIEmailParser.convertToDBFormat(aiBooking, userId);
           
@@ -327,11 +330,18 @@ export async function handleEmailImportFromGmail(
               }
               
               // Auto-create expense if booking has cost data
-              try {
-                const { createExpenseFromBooking } = await import('./ai-email-parser');
-                await createExpenseFromBooking(insertedBooking, userId, storage);
-              } catch (expenseError) {
-                console.error(`⚠️ Failed to create expense for booking ${insertedBooking.id}:`, expenseError);
+              // Only create ONE expense per confirmation number (avoid double-counting multi-leg flights)
+              const confirmationKey = insertedBooking.confirmationNumber || String(insertedBooking.id);
+              if (!expenseCreatedForConfirmation.has(confirmationKey)) {
+                try {
+                  const { createExpenseFromBooking } = await import('./ai-email-parser');
+                  await createExpenseFromBooking(insertedBooking, userId, storage);
+                  expenseCreatedForConfirmation.add(confirmationKey);
+                } catch (expenseError) {
+                  console.error(`⚠️ Failed to create expense for booking ${insertedBooking.id}:`, expenseError);
+                }
+              } else {
+                console.log(`📋 [Expense] Skipping expense for ${insertedBooking.title} - already created for confirmation ${confirmationKey}`);
               }
             } catch (insertError) {
               console.error(`❌ Failed to insert booking ${dbBooking.confirmationNumber}:`, insertError);
