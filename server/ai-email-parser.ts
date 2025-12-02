@@ -137,7 +137,7 @@ CRITICAL RULES:
 1. Extract ALL travelers - don't miss any passenger/guest names
 2. For flights, extract EVERY segment (outbound, return, connections)
 3. Use ISO date format (YYYY-MM-DD) for all dates
-4. Use 24-hour format (HH:MM) for times
+4. Use 12-hour format with AM/PM for times (e.g., "5:00 AM", "2:30 PM", "11:45 AM") - NEVER use 24-hour format
 5. Extract ALL confirmation numbers
 6. If information is missing, use null (don't guess or hallucinate)
 7. For multi-traveler bookings, list ALL travelers with their details
@@ -178,9 +178,9 @@ Return a JSON array of ParsedBooking objects with this structure:
       "departureCity": "full city name",
       "arrivalCity": "full city name",
       "departureDate": "YYYY-MM-DD",
-      "departureTime": "HH:MM",
+      "departureTime": "H:MM AM/PM (e.g., 5:00 AM, 2:30 PM)",
       "arrivalDate": "YYYY-MM-DD",
-      "arrivalTime": "HH:MM",
+      "arrivalTime": "H:MM AM/PM (e.g., 6:25 AM, 11:45 PM)",
       "duration": "string or null",
       "aircraft": "string or null",
       "class": "string or null",
@@ -305,7 +305,7 @@ CRITICAL RULES:
 1. Extract ALL travelers - don't miss any passenger/guest names
 2. For flights, extract EVERY segment (outbound, return, connections)
 3. Use ISO date format (YYYY-MM-DD) for all dates
-4. Use 24-hour format (HH:MM) for times
+4. Use 12-hour format with AM/PM for times (e.g., "5:00 AM", "2:30 PM", "11:45 AM") - NEVER use 24-hour format
 5. Extract ALL confirmation numbers
 6. If information is missing, use null (don't guess or hallucinate)
 7. For multi-traveler bookings, list ALL travelers with their details
@@ -348,9 +348,9 @@ Return a JSON array of ParsedBooking objects with this structure:
       "departureCity": "full city name",
       "arrivalCity": "full city name",
       "departureDate": "YYYY-MM-DD",
-      "departureTime": "HH:MM",
+      "departureTime": "H:MM AM/PM (e.g., 5:00 AM, 2:30 PM)",
       "arrivalDate": "YYYY-MM-DD",
-      "arrivalTime": "HH:MM",
+      "arrivalTime": "H:MM AM/PM (e.g., 6:25 AM, 11:45 PM)",
       "duration": "string or null",
       "aircraft": "string or null",
       "class": "string or null",
@@ -362,9 +362,9 @@ Return a JSON array of ParsedBooking objects with this structure:
     "address": "full street address",
     "city": "city name (REQUIRED - extract from address or hotel name)",
     "checkInDate": "YYYY-MM-DD",
-    "checkInTime": "HH:MM or null",
+    "checkInTime": "H:MM AM/PM or null",
     "checkOutDate": "YYYY-MM-DD",
-    "checkOutTime": "HH:MM or null",
+    "checkOutTime": "H:MM AM/PM or null",
     "roomType": "string or null",
     "numberOfNights": number or null
   },
@@ -375,9 +375,9 @@ Return a JSON array of ParsedBooking objects with this structure:
     "dropoffLocation": "dropoff address",
     "dropoffCity": "city name",
     "pickupDate": "YYYY-MM-DD",
-    "pickupTime": "HH:MM",
+    "pickupTime": "H:MM AM/PM",
     "dropoffDate": "YYYY-MM-DD",
-    "dropoffTime": "HH:MM",
+    "dropoffTime": "H:MM AM/PM",
     "carType": "string or null"
   },
   "train": { /* for train bookings */
@@ -388,9 +388,9 @@ Return a JSON array of ParsedBooking objects with this structure:
     "departureCity": "city name",
     "arrivalCity": "city name",
     "departureDate": "YYYY-MM-DD",
-    "departureTime": "HH:MM",
+    "departureTime": "H:MM AM/PM",
     "arrivalDate": "YYYY-MM-DD",
-    "arrivalTime": "HH:MM",
+    "arrivalTime": "H:MM AM/PM",
     "class": "string or null",
     "seatNumber": "string or null",
     "carNumber": "string or null"
@@ -510,6 +510,76 @@ Return a JSON array of ParsedBooking objects with this structure:
   }
 
   /**
+   * Normalize time to 12-hour AM/PM format for consistent display
+   * Converts 24-hour format (05:00) to 12-hour AM/PM (5:00 AM)
+   * Leaves already-formatted times (5:00 AM) unchanged
+   */
+  static normalizeTimeToAmPm(time: string | undefined): string | undefined {
+    if (!time) return undefined;
+    
+    // Already has AM/PM - return as-is (normalize spacing/case)
+    if (/\s*(AM|PM|am|pm)\s*$/i.test(time)) {
+      // Normalize format: "5:00AM" -> "5:00 AM", "5:00  PM" -> "5:00 PM"
+      return time.replace(/\s*(AM|PM)\s*$/i, (match) => ' ' + match.trim().toUpperCase());
+    }
+    
+    // 24-hour format (HH:MM or H:MM)
+    const match24 = time.match(/^(\d{1,2}):(\d{2})$/);
+    if (match24) {
+      let hour = parseInt(match24[1], 10);
+      const minute = match24[2];
+      
+      if (hour === 0) {
+        return `12:${minute} AM`; // Midnight
+      } else if (hour < 12) {
+        return `${hour}:${minute} AM`;
+      } else if (hour === 12) {
+        return `12:${minute} PM`; // Noon
+      } else {
+        return `${hour - 12}:${minute} PM`;
+      }
+    }
+    
+    // Unknown format - return as-is
+    console.warn(`[Time Normalizer] ⚠️ Unknown time format: "${time}"`);
+    return time;
+  }
+
+  /**
+   * Convert 12-hour AM/PM time to 24-hour format for ISO timestamp generation
+   * Converts "5:00 AM" -> "05:00", "2:30 PM" -> "14:30"
+   */
+  static convertTo24Hour(time: string | undefined): string | undefined {
+    if (!time) return undefined;
+    
+    // Already 24-hour format
+    const match24 = time.match(/^(\d{1,2}):(\d{2})$/);
+    if (match24) {
+      const hour = match24[1].padStart(2, '0');
+      return `${hour}:${match24[2]}`;
+    }
+    
+    // 12-hour AM/PM format
+    const matchAmPm = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (matchAmPm) {
+      let hour = parseInt(matchAmPm[1], 10);
+      const minute = matchAmPm[2];
+      const period = matchAmPm[3].toUpperCase();
+      
+      if (period === 'AM') {
+        if (hour === 12) hour = 0; // 12:xx AM -> 00:xx
+      } else {
+        if (hour !== 12) hour += 12; // PM and not 12 -> add 12
+      }
+      
+      return `${hour.toString().padStart(2, '0')}:${minute}`;
+    }
+    
+    console.warn(`[Time Converter] ⚠️ Unknown time format for 24h conversion: "${time}"`);
+    return time;
+  }
+
+  /**
    * Convert AI-parsed bookings to database format
    * Stores booking-specific data in the `details` JSONB column
    */
@@ -525,9 +595,19 @@ Return a JSON array of ParsedBooking objects with this structure:
         const normalizedDepartureDate = this.normalizeDateYear(flight.departureDate);
         const normalizedArrivalDate = this.normalizeDateYear(flight.arrivalDate);
         
+        // CRITICAL: Normalize times to 12-hour AM/PM format for consistent display
+        // This ensures AI email imports match TripIt imports visually
+        const normalizedDepartureTime = this.normalizeTimeToAmPm(flight.departureTime);
+        const normalizedArrivalTime = this.normalizeTimeToAmPm(flight.arrivalTime);
+        
+        // Convert time to 24-hour format for ISO timestamp generation (for monitoring)
+        const departureTime24 = this.convertTo24Hour(flight.departureTime) || flight.departureTime;
+        
         // Combine date + time into ISO 8601 timestamp for Rachel AI monitoring
         // Default to UTC if no timezone info available (will be refined by airport lookup)
-        const departureTimestamp = `${normalizedDepartureDate}T${flight.departureTime}:00Z`;
+        const departureTimestamp = `${normalizedDepartureDate}T${departureTime24}:00Z`;
+        
+        console.log(`[Time Normalizer] 🕐 Flight ${flight.flightNumber}: ${flight.departureTime} → ${normalizedDepartureTime}, ISO: ${departureTimestamp}`);
         
         dbBookings.push({
           userId,
@@ -536,8 +616,8 @@ Return a JSON array of ParsedBooking objects with this structure:
           confirmationNumber: aiBooking.confirmationNumber,
           startDate: normalizedDepartureDate,
           endDate: normalizedArrivalDate,
-          startTime: flight.departureTime,
-          endTime: flight.arrivalTime,
+          startTime: normalizedDepartureTime,
+          endTime: normalizedArrivalTime,
           location,
           notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
           status: 'confirmed' as const,
@@ -548,12 +628,12 @@ Return a JSON array of ParsedBooking objects with this structure:
             departure: {
               airport: flight.departureAirport,
               city: flight.departureCity,
-              time: flight.departureTime,
+              time: normalizedDepartureTime,
             },
             arrival: {
               airport: flight.arrivalAirport,
               city: flight.arrivalCity,
-              time: flight.arrivalTime,
+              time: normalizedArrivalTime,
             },
             duration: flight.duration,
             aircraft: flight.aircraft,
@@ -597,6 +677,10 @@ Return a JSON array of ParsedBooking objects with this structure:
         }
       }
       
+      // Normalize hotel check-in/out times to 12-hour AM/PM format
+      const normalizedCheckIn = this.normalizeTimeToAmPm(aiBooking.hotel.checkInTime);
+      const normalizedCheckOut = this.normalizeTimeToAmPm(aiBooking.hotel.checkOutTime);
+      
       dbBookings.push({
         userId,
         type: 'hotel' as const,
@@ -604,8 +688,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         confirmationNumber: aiBooking.confirmationNumber,
         startDate: this.normalizeDateYear(aiBooking.hotel.checkInDate),
         endDate: this.normalizeDateYear(aiBooking.hotel.checkOutDate),
-        startTime: aiBooking.hotel.checkInTime,
-        endTime: aiBooking.hotel.checkOutTime,
+        startTime: normalizedCheckIn,
+        endTime: normalizedCheckOut,
         location,
         notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
         status: 'confirmed' as const,
@@ -624,6 +708,10 @@ Return a JSON array of ParsedBooking objects with this structure:
       const title = `${aiBooking.car.company} Car Rental`;
       const location = `${aiBooking.car.pickupCity}`;
       
+      // Normalize car pickup/dropoff times to 12-hour AM/PM format
+      const normalizedPickup = this.normalizeTimeToAmPm(aiBooking.car.pickupTime);
+      const normalizedDropoff = this.normalizeTimeToAmPm(aiBooking.car.dropoffTime);
+      
       dbBookings.push({
         userId,
         type: 'car' as const,
@@ -631,8 +719,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         confirmationNumber: aiBooking.confirmationNumber,
         startDate: this.normalizeDateYear(aiBooking.car.pickupDate),
         endDate: this.normalizeDateYear(aiBooking.car.dropoffDate),
-        startTime: aiBooking.car.pickupTime,
-        endTime: aiBooking.car.dropoffTime,
+        startTime: normalizedPickup,
+        endTime: normalizedDropoff,
         location,
         notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
         status: 'confirmed' as const,
@@ -653,6 +741,10 @@ Return a JSON array of ParsedBooking objects with this structure:
       const title = `${aiBooking.train.operator} ${aiBooking.train.trainNumber}: ${aiBooking.train.departureCity} → ${aiBooking.train.arrivalCity}`;
       const location = `${aiBooking.train.departureStation} → ${aiBooking.train.arrivalStation}`;
       
+      // Normalize train departure/arrival times to 12-hour AM/PM format
+      const normalizedTrainDeparture = this.normalizeTimeToAmPm(aiBooking.train.departureTime);
+      const normalizedTrainArrival = this.normalizeTimeToAmPm(aiBooking.train.arrivalTime);
+      
       dbBookings.push({
         userId,
         type: 'train' as const,
@@ -660,8 +752,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         confirmationNumber: aiBooking.confirmationNumber,
         startDate: this.normalizeDateYear(aiBooking.train.departureDate),
         endDate: this.normalizeDateYear(aiBooking.train.arrivalDate),
-        startTime: aiBooking.train.departureTime,
-        endTime: aiBooking.train.arrivalTime,
+        startTime: normalizedTrainDeparture,
+        endTime: normalizedTrainArrival,
         location,
         notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
         status: 'confirmed' as const,
