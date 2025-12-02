@@ -1920,16 +1920,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Encrypt refresh token before storing
       const encryptedRefreshToken = encryptRefreshToken(tokens.refresh_token!);
 
-      // Store encrypted tokens and email in database
+      // Get initial historyId from profile
+      const historyId = profile.data.historyId || '';
+
+      // Store encrypted tokens, email, and initial historyId in database
       await db.update(users)
         .set({
           connectedGmailEmail: gmailEmail,
           gmailRefreshToken: encryptedRefreshToken,
           gmailConnectedAt: new Date(),
+          gmailHistoryId: historyId, // Store initial historyId for incremental sync
         })
         .where(eq(users.id, userId));
 
-      console.log(`✅ [Gmail] User ${userId} connected Gmail: ${gmailEmail} (token encrypted)`);
+      console.log(`✅ [Gmail] User ${userId} connected Gmail: ${gmailEmail} (token encrypted, historyId: ${historyId})`);
+
+      // Try to set up Gmail Watch for real-time push notifications
+      try {
+        const { googleCloudOAuth } = await import('./google-cloud-oauth');
+        const watchResult = await googleCloudOAuth.setupUserGmailWatch(encryptedRefreshToken);
+        
+        // Store watch expiration and resourceId
+        await db.update(users)
+          .set({
+            gmailWatchExpiration: watchResult.expiration,
+            gmailWatchResourceId: watchResult.resourceId,
+          })
+          .where(eq(users.id, userId));
+          
+        console.log(`✅ [Gmail] Watch set up for user ${userId}, expires: ${watchResult.expiration.toISOString()}`);
+      } catch (watchError) {
+        // Watch setup failure is non-critical - polling will still work
+        console.warn(`⚠️ [Gmail] Could not set up Watch for user ${userId}:`, watchError);
+      }
+
+      // Trigger immediate initial sync of existing unread booking emails
+      try {
+        const { PerUserGmailService } = await import('./per-user-gmail-service');
+        setImmediate(async () => {
+          try {
+            await PerUserGmailService.processUserEmails(userId);
+            console.log(`✅ [Gmail] Initial sync completed for user ${userId}`);
+          } catch (syncError) {
+            console.error(`❌ [Gmail] Initial sync failed for user ${userId}:`, syncError);
+          }
+        });
+      } catch (error) {
+        console.warn('⚠️ [Gmail] Per-user service not available yet');
+      }
       
       // Redirect to profile page with success message
       res.redirect('/profile?gmail=connected');
@@ -1952,13 +1990,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
-      // Remove Gmail connection
+      // Get user's current refresh token to stop Watch
+      const [user] = await db.select({ gmailRefreshToken: users.gmailRefreshToken })
+        .from(users)
+        .where(eq(users.id, userId));
+      
+      // Stop Gmail Watch if active
+      if (user?.gmailRefreshToken) {
+        try {
+          const { googleCloudOAuth } = await import('./google-cloud-oauth');
+          await googleCloudOAuth.stopUserGmailWatch(user.gmailRefreshToken);
+        } catch (watchError) {
+          console.warn('⚠️ [Gmail] Could not stop Watch:', watchError);
+        }
+      }
+
+      // Remove Gmail connection (including new Watch fields)
       await db.update(users)
         .set({
           connectedGmailEmail: null,
           gmailRefreshToken: null,
           gmailConnectedAt: null,
           gmailLastSyncAt: null,
+          gmailHistoryId: null,
+          gmailWatchExpiration: null,
+          gmailWatchResourceId: null,
         })
         .where(eq(users.id, userId));
 
@@ -7714,7 +7770,7 @@ The Tripzi Team
     }
   });
 
-  // Google Cloud Pub/Sub webhook endpoint (primary)
+  // Google Cloud Pub/Sub webhook endpoint (primary) - Per-user processing
   app.post("/api/gmail/webhook", async (req, res) => {
     try {
       // Acknowledge receipt immediately (Pub/Sub requires 200 response within 10 seconds)
@@ -7735,11 +7791,15 @@ The Tripzi Team
       console.log('Email:', notification.emailAddress);
       console.log('History ID:', notification.historyId);
 
-      // Process new emails asynchronously
-      const { gmailWatchService } = await import("./gmail-watch-service");
+      // Process new emails asynchronously using per-user service
+      const { PerUserGmailService } = await import("./per-user-gmail-service");
       setImmediate(async () => {
         try {
-          await gmailWatchService.processNewEmails(notification.historyId);
+          // Use per-user processing based on the email address in the notification
+          await PerUserGmailService.processUserHistoryPush(
+            notification.emailAddress,
+            notification.historyId
+          );
         } catch (error) {
           console.error('❌ Error processing new emails:', error);
         }
@@ -7751,7 +7811,7 @@ The Tripzi Team
     }
   });
 
-  // Alternative Pub/Sub webhook endpoint (for compatibility)
+  // Alternative Pub/Sub webhook endpoint (for compatibility) - Per-user processing
   app.post("/api/gmail/pubsub/webhook", async (req, res) => {
     try {
       // Acknowledge receipt immediately (Pub/Sub requires 200 response within 10 seconds)
@@ -7772,11 +7832,15 @@ The Tripzi Team
       console.log('Email:', notification.emailAddress);
       console.log('History ID:', notification.historyId);
 
-      // Process new emails asynchronously
-      const { gmailWatchService } = await import("./gmail-watch-service");
+      // Process new emails asynchronously using per-user service
+      const { PerUserGmailService } = await import("./per-user-gmail-service");
       setImmediate(async () => {
         try {
-          await gmailWatchService.processNewEmails(notification.historyId);
+          // Use per-user processing based on the email address in the notification
+          await PerUserGmailService.processUserHistoryPush(
+            notification.emailAddress,
+            notification.historyId
+          );
         } catch (error) {
           console.error('❌ Error processing new emails:', error);
         }

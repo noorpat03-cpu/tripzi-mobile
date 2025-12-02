@@ -257,6 +257,143 @@ class GoogleCloudOAuthService {
       return null;
     }
   }
+
+  /**
+   * Create a Gmail client for a specific user using their stored encrypted refresh token
+   * This is the key method for per-user Gmail processing
+   */
+  async getUserGmailClient(encryptedRefreshToken: string): Promise<{ gmail: any; oauthClient: OAuth2Client }> {
+    const clientId = process.env.GOOGLE_CLOUD_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLOUD_CLIENT_SECRET;
+    
+    if (!clientId || !clientSecret) {
+      throw new Error('OAuth client not configured');
+    }
+
+    // Decrypt the user's refresh token
+    const refreshToken = decryptRefreshToken(encryptedRefreshToken);
+    
+    // Create a new OAuth client for this user
+    const userOAuthClient = new google.auth.OAuth2(clientId, clientSecret);
+    userOAuthClient.setCredentials({
+      refresh_token: refreshToken,
+    });
+
+    // Auto-refresh the access token
+    const { credentials } = await userOAuthClient.refreshAccessToken();
+    userOAuthClient.setCredentials(credentials);
+
+    return {
+      gmail: google.gmail({ version: 'v1', auth: userOAuthClient }),
+      oauthClient: userOAuthClient,
+    };
+  }
+
+  /**
+   * Set up Gmail Watch (push notifications) for a user's mailbox
+   * The watch will send notifications to our Pub/Sub topic when new emails arrive
+   */
+  async setupUserGmailWatch(encryptedRefreshToken: string): Promise<{
+    historyId: string;
+    expiration: Date;
+    resourceId: string;
+  }> {
+    const { gmail } = await this.getUserGmailClient(encryptedRefreshToken);
+    
+    // Get current historyId first
+    const profile = await gmail.users.getProfile({ userId: 'me' });
+    const currentHistoryId = profile.data.historyId;
+    
+    // Set up watch on the INBOX
+    // Topic should be: projects/<project-id>/topics/<topic-name>
+    const projectId = process.env.GOOGLE_CLOUD_PROJECT_ID || 'tripzi-app';
+    const topicName = process.env.GMAIL_PUBSUB_TOPIC || 'gmail-notifications';
+    const topicPath = `projects/${projectId}/topics/${topicName}`;
+    
+    console.log(`📧 [Gmail Watch] Setting up watch for topic: ${topicPath}`);
+    
+    const watchResponse = await gmail.users.watch({
+      userId: 'me',
+      requestBody: {
+        topicName: topicPath,
+        labelIds: ['INBOX'],
+        labelFilterBehavior: 'INCLUDE',
+      },
+    });
+    
+    const expiration = new Date(parseInt(watchResponse.data.expiration || '0'));
+    const resourceId = watchResponse.data.resourceId || '';
+    
+    console.log(`✅ [Gmail Watch] Watch set up successfully:`);
+    console.log(`   - historyId: ${currentHistoryId}`);
+    console.log(`   - expiration: ${expiration.toISOString()}`);
+    console.log(`   - resourceId: ${resourceId}`);
+    
+    return {
+      historyId: currentHistoryId || '',
+      expiration,
+      resourceId,
+    };
+  }
+
+  /**
+   * Stop Gmail Watch for a user (cleanup)
+   */
+  async stopUserGmailWatch(encryptedRefreshToken: string): Promise<void> {
+    try {
+      const { gmail } = await this.getUserGmailClient(encryptedRefreshToken);
+      await gmail.users.stop({ userId: 'me' });
+      console.log('✅ [Gmail Watch] Watch stopped');
+    } catch (error) {
+      console.error('❌ [Gmail Watch] Error stopping watch:', error);
+    }
+  }
+
+  /**
+   * Get Gmail history since a specific historyId for incremental sync
+   * This is how we process new messages efficiently after a push notification
+   */
+  async getUserGmailHistory(
+    encryptedRefreshToken: string, 
+    startHistoryId: string
+  ): Promise<{ messages: string[]; newHistoryId: string }> {
+    const { gmail } = await this.getUserGmailClient(encryptedRefreshToken);
+    
+    const messageIds: string[] = [];
+    let pageToken: string | undefined;
+    let latestHistoryId = startHistoryId;
+    
+    do {
+      const historyResponse: any = await gmail.users.history.list({
+        userId: 'me',
+        startHistoryId,
+        historyTypes: ['messageAdded'],
+        labelId: 'INBOX',
+        pageToken,
+      });
+      
+      // Extract message IDs from history
+      const history = historyResponse.data.history || [];
+      for (const item of history) {
+        if (item.messagesAdded) {
+          for (const msg of item.messagesAdded) {
+            if (msg.message?.id && !messageIds.includes(msg.message.id)) {
+              messageIds.push(msg.message.id);
+            }
+          }
+        }
+      }
+      
+      // Update latest historyId
+      if (historyResponse.data.historyId) {
+        latestHistoryId = historyResponse.data.historyId;
+      }
+      
+      pageToken = historyResponse.data.nextPageToken;
+    } while (pageToken);
+    
+    return { messages: messageIds, newHistoryId: latestHistoryId };
+  }
 }
 
 // Singleton instance
