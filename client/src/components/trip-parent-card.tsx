@@ -143,15 +143,18 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
         // Hotels define the city
         cityName = extractCityName(booking.location || booking.title);
       } else if (booking.type === 'flight') {
-        // First check if AI extracted the city name, otherwise map airport code to city
+        // For flights, use DEPARTURE city for grouping (logical travel flow)
+        // This keeps departure flights with the origin city (e.g., hotel checkout → departure flight)
+        const departureCity = booking.details?.departure?.city || '';
         const arrivalCity = booking.details?.arrival?.city || '';
-        if (arrivalCity) {
-          // Use AI-extracted city (e.g., "Houston, TX, US")
-          cityName = extractCityName(arrivalCity);
+        
+        if (departureCity) {
+          // Use AI-extracted departure city
+          cityName = extractCityName(departureCity);
         } else {
-          // Fallback: Use destination airport city, map to city name
-          const toAirport = booking.details?.toAirport || booking.details?.arrival?.airport || '';
-          cityName = airportToCity[toAirport] || toAirport || 'In Transit';
+          // Fallback: Use departure airport city, map to city name
+          const fromAirport = booking.details?.fromAirport || booking.details?.departure?.airport || '';
+          cityName = airportToCity[fromAirport] || fromAirport || 'In Transit';
         }
       } else if (booking.type === 'car') {
         // Car rentals: Check location field first (simple), then drill into details
@@ -594,6 +597,34 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
   
   const tempUnit = useFahrenheit ? '°F' : '°C';
   
+  // Helper to parse time strings like "5:00 AM" or "14:30" into minutes since midnight
+  const parseTimeToMinutes = (timeStr: string | null | undefined): number => {
+    if (!timeStr) return 0;
+    
+    // Handle AM/PM format (e.g., "5:00 AM", "8:05 PM")
+    const ampmMatch = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (ampmMatch) {
+      let hours = parseInt(ampmMatch[1], 10);
+      const minutes = parseInt(ampmMatch[2], 10);
+      const isPM = ampmMatch[3].toUpperCase() === 'PM';
+      
+      if (isPM && hours !== 12) hours += 12;
+      if (!isPM && hours === 12) hours = 0;
+      
+      return hours * 60 + minutes;
+    }
+    
+    // Handle 24-hour format (e.g., "14:30")
+    const militaryMatch = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+    if (militaryMatch) {
+      const hours = parseInt(militaryMatch[1], 10);
+      const minutes = parseInt(militaryMatch[2], 10);
+      return hours * 60 + minutes;
+    }
+    
+    return 0;
+  };
+
   // Sort and filter bookings chronologically with logical travel order
   const sortedBookings = [...group.bookings]
     .filter(booking => {
@@ -603,26 +634,30 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
       return booking.type === filterType;
     })
     .sort((a, b) => {
-      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
-      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+      // First, compare by date
+      const dateCompare = a.startDate.localeCompare(b.startDate);
+      if (dateCompare !== 0) return dateCompare;
       
-      // If same date, prioritize by type (flights before hotels)
-      if (a.startDate === b.startDate) {
-        const typePriority: { [key: string]: number } = {
-          'flight': 1,
-          'hotel': 2,
-          'activity': 3,
-          'restaurant': 4
-        };
-        const priorityA = typePriority[a.type] || 99;
-        const priorityB = typePriority[b.type] || 99;
-        
-        if (priorityA !== priorityB) {
-          return priorityA - priorityB;
-        }
+      // Same date - compare by time (for flights especially important for multi-leg)
+      const timeA = parseTimeToMinutes(a.startTime);
+      const timeB = parseTimeToMinutes(b.startTime);
+      
+      if (timeA !== timeB) {
+        return timeA - timeB;
       }
       
-      return dateA.getTime() - dateB.getTime();
+      // Same date and time - prioritize by type (flights before hotels)
+      const typePriority: { [key: string]: number } = {
+        'flight': 1,
+        'hotel': 2,
+        'activity': 3,
+        'restaurant': 4,
+        'car': 5
+      };
+      const priorityA = typePriority[a.type] || 99;
+      const priorityB = typePriority[b.type] || 99;
+      
+      return priorityA - priorityB;
     });
   
   return (
