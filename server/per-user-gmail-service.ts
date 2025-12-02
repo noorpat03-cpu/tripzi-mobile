@@ -249,12 +249,13 @@ export class PerUserGmailService {
 
       let emailBody = this.extractEmailBody(message.payload);
 
+      // Parameters: message, fromEmail, subject, emailBody, connectedGmailEmail
       await handleEmailImportFromGmail(
-        emailBody,
-        subject,
-        fromEmail,
-        connectedGmailEmail,
-        messageId
+        message,            // Full Gmail message object (for attachments)
+        fromEmail,          // Sender's email
+        subject,            // Email subject
+        emailBody,          // Parsed email body text
+        connectedGmailEmail // User's connected Gmail for lookup
       );
     } catch (error) {
       console.error(`❌ [Per-User Gmail] Error processing message ${messageId}:`, error);
