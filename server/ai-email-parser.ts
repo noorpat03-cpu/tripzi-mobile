@@ -96,6 +96,51 @@ interface ParsedBooking {
 
 export class AIEmailParser {
   /**
+   * Pre-filter to skip obvious promotional/marketing emails that are not booking confirmations
+   * This saves API calls and prevents rate limiting
+   */
+  private static isLikelyPromotionalEmail(subject: string, emailBody: string): boolean {
+    const subjectLower = subject.toLowerCase();
+    const bodyLower = emailBody.toLowerCase().substring(0, 2000); // Check first 2000 chars
+    
+    // Promotional keywords that indicate NOT a booking confirmation
+    const promotionalKeywords = [
+      'black friday', 'cyber monday', 'sale', 'discount', 'off everything',
+      'limited time', 'flash deal', 'special offer', 'promo code', 'coupon',
+      'shop now', 'buy now', 'order now', 'don\'t miss', 'expires soon',
+      'unsubscribe', 'marketing preferences', 'email preferences',
+      '% off', 'save up to', 'free shipping', 'clearance',
+      'what to watch', 'recommended for you', 'you might like',
+      'newsletter', 'weekly digest', 'daily deals'
+    ];
+    
+    // Booking confirmation keywords that override promotional detection
+    const bookingKeywords = [
+      'confirmation number', 'booking reference', 'reservation number',
+      'itinerary', 'e-ticket', 'boarding pass', 'check-in',
+      'your trip', 'your flight', 'your reservation', 'your booking',
+      'passenger name', 'traveler name', 'guest name',
+      'departure', 'arrival', 'flight number', 'gate'
+    ];
+    
+    // Check if it has booking keywords (priority)
+    const hasBookingKeywords = bookingKeywords.some(kw => 
+      subjectLower.includes(kw) || bodyLower.includes(kw)
+    );
+    
+    if (hasBookingKeywords) {
+      return false; // Not promotional - has booking keywords
+    }
+    
+    // Check if it has promotional keywords
+    const hasPromotionalKeywords = promotionalKeywords.some(kw => 
+      subjectLower.includes(kw) || bodyLower.includes(kw)
+    );
+    
+    return hasPromotionalKeywords;
+  }
+  
+  /**
    * Uses DeepSeek AI (same as Rachel companion) to intelligently parse booking confirmation emails
    * from ANY source (airlines, hotels, Expedia, Booking.com, American Express, etc.)
    * Falls back to Claude if DeepSeek fails
@@ -103,6 +148,12 @@ export class AIEmailParser {
   static async parseBookingEmail(emailBody: string, subject: string): Promise<ParsedBooking[]> {
     console.log('🤖 [AI Parser] Starting AI-powered email parsing...');
     console.log(`📧 Subject: ${subject}`);
+    
+    // Pre-filter promotional emails to save API calls
+    if (this.isLikelyPromotionalEmail(subject, emailBody)) {
+      console.log('📢 [AI Parser] Skipping promotional email (no booking keywords found)');
+      return [];
+    }
     
     // Try DeepSeek first (same AI as Rachel)
     try {
@@ -277,8 +328,24 @@ Return a JSON array of ParsedBooking objects with this structure:
     }
 
     const data = await response.json();
-    const content = data.choices[0]?.message?.content;
-
+    
+    // Robust null checking for DeepSeek response structure
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid DeepSeek response: not an object');
+    }
+    
+    if (!data.choices || !Array.isArray(data.choices) || data.choices.length === 0) {
+      console.error('DeepSeek response missing choices:', JSON.stringify(data).substring(0, 500));
+      throw new Error('Invalid DeepSeek response: missing choices array');
+    }
+    
+    const firstChoice = data.choices[0];
+    if (!firstChoice || !firstChoice.message) {
+      console.error('DeepSeek response missing message:', JSON.stringify(firstChoice).substring(0, 500));
+      throw new Error('Invalid DeepSeek response: missing message in first choice');
+    }
+    
+    const content = firstChoice.message.content;
     if (!content) {
       throw new Error('No content in DeepSeek response');
     }

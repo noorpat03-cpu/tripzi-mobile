@@ -27,11 +27,10 @@ export class GmailImportService {
       
       const gmail = await googleCloudOAuth.getGmailClient();
       
-      // Build query to find unread messages
-      let query = 'is:unread';
-      if (this.lastCheckTime) {
-        query += ` after:${this.lastCheckTime}`;
-      }
+      // Query ALL unread messages (removed after:lastCheckTime filter)
+      // This ensures we catch older unread booking emails that might have been missed
+      // Deduplication is handled by processedMessageIds set
+      const query = 'is:unread';
 
       // List messages
       const listResponse = await gmail.users.messages.list({
@@ -47,24 +46,29 @@ export class GmailImportService {
         return;
       }
 
-      console.log(`📧 [Gmail Import] Found ${messages.length} new email(s)`);
+      console.log(`📧 [Gmail Import] Found ${messages.length} unread email(s)`);
 
-      // Process each message
+      // Process each message (skip already-processed ones via in-memory set)
+      let processed = 0;
+      let skipped = 0;
       for (const message of messages) {
-        if (!message.id || this.processedMessageIds.has(message.id)) {
+        if (!message.id) continue;
+        
+        if (this.processedMessageIds.has(message.id)) {
+          skipped++;
           continue;
         }
 
         try {
           await this.processMessage(gmail, message.id);
           this.processedMessageIds.add(message.id);
+          processed++;
         } catch (error) {
           console.error(`❌ [Gmail Import] Error processing message ${message.id}:`, error);
         }
       }
-
-      // Update last check time
-      this.lastCheckTime = Math.floor(Date.now() / 1000).toString();
+      
+      console.log(`📧 [Gmail Import] Processed ${processed}, skipped ${skipped} already-seen emails`);
       
     } catch (error) {
       console.error('❌ [Gmail Import] Error checking emails:', error);
