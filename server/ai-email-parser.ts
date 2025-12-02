@@ -1,14 +1,11 @@
-import Anthropic from '@anthropic-ai/sdk';
-
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
-
-// DeepSeek via OpenRouter configuration (same as Rachel AI companion)
+// DeepSeek via OpenRouter configuration (Rachel AI companion)
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY!;
 const OPENROUTER_BACKUP_KEY = process.env.OPENROUTER_DEEPSEEKBACKUP_KEY!;
 const DEEPSEEK_MODEL = 'deepseek/deepseek-chat';
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
+// Token limit for DeepSeek (reserve space for system prompt and response)
+const MAX_CONTENT_TOKENS = 20000; // Leave room for ~12k system prompt + response
 
 interface ParsedBooking {
   type: 'flight' | 'hotel' | 'car' | 'train' | 'activity';
@@ -91,37 +88,298 @@ interface ParsedBooking {
   paymentMethod?: string;
   
   // Source info
-  source?: string; // e.g., "United Airlines", "Expedia", "Booking.com", "American Express"
+  source?: string;
 }
 
 export class AIEmailParser {
   /**
+   * INTELLIGENT EMAIL PREPROCESSING
+   * Extracts only booking-relevant content from HTML emails to fit within token limits
+   * This is the key to handling 78k+ token emails with DeepSeek's 32k limit
+   */
+  private static intelligentContentExtraction(htmlBody: string, subject: string): string {
+    console.log(`📧 [Smart Parser] Original email size: ${htmlBody.length} chars`);
+    
+    // Step 1: Remove all HTML comments, scripts, styles, and invisible content
+    let text = htmlBody
+      // Remove HTML comments
+      .replace(/<!--[\s\S]*?-->/gi, '')
+      // Remove script tags and content
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+      // Remove style tags and content
+      .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+      // Remove noscript tags
+      .replace(/<noscript\b[^<]*(?:(?!<\/noscript>)<[^<]*)*<\/noscript>/gi, '')
+      // Remove head section
+      .replace(/<head\b[^<]*(?:(?!<\/head>)<[^<]*)*<\/head>/gi, '')
+      // Remove img tags (we can't process images anyway)
+      .replace(/<img[^>]*>/gi, '')
+      // Remove svg content
+      .replace(/<svg\b[^<]*(?:(?!<\/svg>)<[^<]*)*<\/svg>/gi, '')
+      // Remove base64 encoded content
+      .replace(/data:[^;]+;base64,[a-zA-Z0-9+/=]+/gi, '')
+      // Remove CSS inline styles (they add noise)
+      .replace(/style="[^"]*"/gi, '')
+      .replace(/class="[^"]*"/gi, '')
+      .replace(/id="[^"]*"/gi, '');
+    
+    // Step 2: Convert HTML to readable text
+    text = text
+      // Convert line breaks
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n\n')
+      .replace(/<\/div>/gi, '\n')
+      .replace(/<\/tr>/gi, '\n')
+      .replace(/<\/li>/gi, '\n')
+      .replace(/<\/h[1-6]>/gi, '\n\n')
+      // Remove all remaining HTML tags
+      .replace(/<[^>]+>/g, ' ')
+      // Decode common HTML entities
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&ldquo;/gi, '"')
+      .replace(/&rdquo;/gi, '"')
+      .replace(/&lsquo;/gi, "'")
+      .replace(/&rsquo;/gi, "'")
+      .replace(/&mdash;/gi, '—')
+      .replace(/&ndash;/gi, '–')
+      .replace(/&#\d+;/gi, ' ')
+      // Clean up whitespace
+      .replace(/\t/g, ' ')
+      .replace(/\r/g, '')
+      .replace(/ +/g, ' ')
+      .replace(/\n +/g, '\n')
+      .replace(/ +\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n');
+    
+    console.log(`📧 [Smart Parser] After HTML strip: ${text.length} chars`);
+    
+    // Step 3: Remove marketing/footer content (bottom-heavy emails)
+    const noisePatterns = [
+      // Unsubscribe and email preferences
+      /unsubscribe\s*from\s*(?:this|these|all|our)\s*(?:email|list|newsletter|marketing)[^\n]*/gi,
+      /manage\s*(?:your\s*)?(?:email\s*)?preferences[^\n]*/gi,
+      /email\s*preferences[^\n]*/gi,
+      /update\s*(?:your\s*)?preferences[^\n]*/gi,
+      /click\s*here\s*to\s*unsubscribe[^\n]*/gi,
+      /opt[\s-]?out[^\n]*/gi,
+      
+      // Legal and privacy
+      /privacy\s*policy[^\n]*/gi,
+      /terms\s*(?:of\s*)?(?:use|service|conditions)[^\n]*/gi,
+      /all\s*rights\s*reserved[^\n]*/gi,
+      /copyright\s*©?\s*\d{4}[^\n]*/gi,
+      /©\s*\d{4}[^\n]*/gi,
+      
+      // Social media links
+      /follow\s*us\s*on[^\n]*/gi,
+      /connect\s*with\s*us[^\n]*/gi,
+      /like\s*us\s*on\s*facebook[^\n]*/gi,
+      /find\s*us\s*on[^\n]*/gi,
+      
+      // Generic marketing
+      /view\s*(?:this\s*)?(?:email\s*)?in\s*(?:your\s*)?browser[^\n]*/gi,
+      /add\s*(?:us\s*)?to\s*your\s*(?:address\s*)?book[^\n]*/gi,
+      /having\s*trouble\s*viewing[^\n]*/gi,
+      /if\s*you\s*cannot\s*(?:see|view)[^\n]*/gi,
+      /this\s*email\s*was\s*sent\s*to[^\n]*/gi,
+      /you\s*(?:are\s*)?receiv(?:ed|ing)\s*this\s*(?:email|message)\s*because[^\n]*/gi,
+      
+      // Download app promotions
+      /download\s*(?:the|our)\s*app[^\n]*/gi,
+      /get\s*(?:the|our)\s*app[^\n]*/gi,
+      /available\s*on\s*(?:the\s*)?app\s*store[^\n]*/gi,
+      /get\s*it\s*on\s*google\s*play[^\n]*/gi,
+      
+      // Customer service generic (not booking-specific)
+      /questions\?\s*contact[^\n]*/gi,
+      /need\s*help\?\s*visit[^\n]*/gi,
+      
+      // Filler content
+      /\[if\s*mso\][^\[]*\[endif\]/gi,
+      /\[if\s*!mso\][^\[]*\[endif\]/gi,
+    ];
+    
+    for (const pattern of noisePatterns) {
+      text = text.replace(pattern, '');
+    }
+    
+    console.log(`📧 [Smart Parser] After noise removal: ${text.length} chars`);
+    
+    // Step 4: Extract booking-relevant sections using smart pattern matching
+    const bookingKeywords = [
+      // Confirmation identifiers
+      'confirmation', 'booking', 'reservation', 'reference', 'record locator', 
+      'itinerary', 'e-ticket', 'ticket number', 'PNR',
+      
+      // Flight terms
+      'flight', 'airline', 'departure', 'arrival', 'gate', 'terminal',
+      'boarding', 'passenger', 'seat', 'cabin class', 'check-in',
+      
+      // Hotel terms
+      'hotel', 'check-in', 'check-out', 'room', 'guest', 'night',
+      'accommodation', 'stay', 'property',
+      
+      // Car rental terms
+      'car rental', 'vehicle', 'pickup', 'drop-off', 'rental',
+      
+      // Train terms
+      'train', 'rail', 'station', 'carriage', 'platform',
+      
+      // Common booking elements
+      'traveler', 'passenger', 'date', 'time', 'duration',
+      'total', 'price', 'cost', 'paid', 'payment',
+      
+      // Airports (IATA codes pattern will catch these)
+      'airport',
+    ];
+    
+    // Split into paragraphs/sections
+    const sections = text.split(/\n\n+/);
+    const relevantSections: string[] = [];
+    const contextBuffer: string[] = []; // Keep track of context
+    
+    for (let i = 0; i < sections.length; i++) {
+      const section = sections[i].trim();
+      if (!section || section.length < 5) continue;
+      
+      const sectionLower = section.toLowerCase();
+      
+      // Check if section contains booking-relevant keywords
+      const isRelevant = bookingKeywords.some(kw => sectionLower.includes(kw.toLowerCase()));
+      
+      // Check for date patterns (YYYY-MM-DD, MM/DD/YYYY, Month DD, etc.)
+      const hasDate = /\b\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(section);
+      
+      // Check for time patterns (HH:MM, H:MM AM/PM)
+      const hasTime = /\b\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?\b/.test(section);
+      
+      // Check for IATA airport codes (3 uppercase letters)
+      const hasAirportCode = /\b[A-Z]{3}\b/.test(section);
+      
+      // Check for confirmation number patterns (alphanumeric 5-8 chars)
+      const hasConfirmationNumber = /\b[A-Z0-9]{5,8}\b/.test(section);
+      
+      // Check for flight number patterns (XX123, XXX1234)
+      const hasFlightNumber = /\b[A-Z]{2,3}\s*\d{1,4}\b/.test(section);
+      
+      // Check for price/currency patterns
+      const hasPrice = /\$\s*[\d,]+\.?\d*|\bUSD\s*[\d,]+|€\s*[\d,]+|\bEUR\s*[\d,]+|£\s*[\d,]+|\bGBP\s*[\d,]+/i.test(section);
+      
+      // Score the section
+      let score = 0;
+      if (isRelevant) score += 3;
+      if (hasDate) score += 2;
+      if (hasTime) score += 2;
+      if (hasAirportCode) score += 3;
+      if (hasConfirmationNumber) score += 4;
+      if (hasFlightNumber) score += 4;
+      if (hasPrice) score += 1;
+      
+      // Include section if score is high enough
+      if (score >= 2) {
+        // Add some context from previous section if it was borderline relevant
+        if (contextBuffer.length > 0 && relevantSections.length > 0) {
+          const lastContext = contextBuffer[contextBuffer.length - 1];
+          if (!relevantSections.includes(lastContext)) {
+            relevantSections.push(lastContext);
+          }
+        }
+        relevantSections.push(section);
+      }
+      
+      // Keep last section as potential context
+      if (section.length > 20 && section.length < 500) {
+        contextBuffer.push(section);
+        if (contextBuffer.length > 2) contextBuffer.shift();
+      }
+    }
+    
+    // If we found relevant sections, use them; otherwise use cleaned full text
+    let extractedContent: string;
+    if (relevantSections.length > 0) {
+      extractedContent = relevantSections.join('\n\n');
+      console.log(`📧 [Smart Parser] Extracted ${relevantSections.length} relevant sections`);
+    } else {
+      // Fallback: use first portion of cleaned text
+      extractedContent = text;
+      console.log(`📧 [Smart Parser] No specific sections found, using cleaned text`);
+    }
+    
+    console.log(`📧 [Smart Parser] Content for AI: ${extractedContent.length} chars`);
+    
+    // Step 5: Final size check - if still too large, truncate intelligently
+    // Rough estimate: 1 token ≈ 4 chars for English text
+    const estimatedTokens = Math.ceil(extractedContent.length / 4);
+    
+    if (estimatedTokens > MAX_CONTENT_TOKENS) {
+      console.log(`📧 [Smart Parser] Content too large (${estimatedTokens} est. tokens), truncating...`);
+      
+      // Prioritize beginning (usually has confirmation info) and middle (itinerary)
+      const maxChars = MAX_CONTENT_TOKENS * 4;
+      const frontChars = Math.floor(maxChars * 0.6); // 60% from front
+      const backChars = Math.floor(maxChars * 0.3);  // 30% from back
+      
+      const front = extractedContent.substring(0, frontChars);
+      const back = extractedContent.substring(extractedContent.length - backChars);
+      
+      extractedContent = front + '\n\n[...content truncated...]\n\n' + back;
+      console.log(`📧 [Smart Parser] Truncated to: ${extractedContent.length} chars`);
+    }
+    
+    return extractedContent;
+  }
+  
+  /**
    * Pre-filter to skip obvious promotional/marketing emails that are not booking confirmations
-   * This saves API calls and prevents rate limiting
    */
   private static isLikelyPromotionalEmail(subject: string, emailBody: string): boolean {
     const subjectLower = subject.toLowerCase();
-    const bodyLower = emailBody.toLowerCase().substring(0, 2000); // Check first 2000 chars
+    const bodyLower = emailBody.toLowerCase().substring(0, 3000);
     
     // Promotional keywords that indicate NOT a booking confirmation
     const promotionalKeywords = [
       'black friday', 'cyber monday', 'sale', 'discount', 'off everything',
       'limited time', 'flash deal', 'special offer', 'promo code', 'coupon',
       'shop now', 'buy now', 'order now', 'don\'t miss', 'expires soon',
-      'unsubscribe', 'marketing preferences', 'email preferences',
       '% off', 'save up to', 'free shipping', 'clearance',
       'what to watch', 'recommended for you', 'you might like',
-      'newsletter', 'weekly digest', 'daily deals'
+      'newsletter', 'weekly digest', 'daily deals', 'trending',
+      'new arrivals', 'just dropped', 'flash sale', 'last chance',
+      'gift guide', 'holiday savings', 'member exclusive'
     ];
     
     // Booking confirmation keywords that override promotional detection
     const bookingKeywords = [
       'confirmation number', 'booking reference', 'reservation number',
-      'itinerary', 'e-ticket', 'boarding pass', 'check-in',
-      'your trip', 'your flight', 'your reservation', 'your booking',
-      'passenger name', 'traveler name', 'guest name',
-      'departure', 'arrival', 'flight number', 'gate'
+      'itinerary', 'e-ticket', 'boarding pass', 'check-in available',
+      'your trip to', 'your flight', 'your reservation', 'your booking',
+      'passenger:', 'traveler:', 'guest:',
+      'departure:', 'arrival:', 'flight number', 'gate:',
+      'confirmed:', 'booked:', 'reservation confirmed',
+      'record locator', 'pnr:'
     ];
+    
+    // Subject-specific booking indicators (high confidence)
+    const subjectBookingPatterns = [
+      /confirm(ed|ation)/i,
+      /your\s+(trip|flight|booking|reservation)/i,
+      /itinerary/i,
+      /e-?ticket/i,
+      /booking\s+reference/i,
+      /reservation\s+(number|#)/i,
+    ];
+    
+    // Check if subject indicates booking
+    const subjectIsBooking = subjectBookingPatterns.some(pattern => pattern.test(subjectLower));
+    if (subjectIsBooking) {
+      console.log(`📧 [Pre-filter] Subject indicates booking confirmation`);
+      return false;
+    }
     
     // Check if it has booking keywords (priority)
     const hasBookingKeywords = bookingKeywords.some(kw => 
@@ -129,7 +387,7 @@ export class AIEmailParser {
     );
     
     if (hasBookingKeywords) {
-      return false; // Not promotional - has booking keywords
+      return false;
     }
     
     // Check if it has promotional keywords
@@ -141,144 +399,107 @@ export class AIEmailParser {
   }
   
   /**
-   * Uses DeepSeek AI (same as Rachel companion) to intelligently parse booking confirmation emails
-   * from ANY source (airlines, hotels, Expedia, Booking.com, American Express, etc.)
-   * Falls back to Claude if DeepSeek fails
+   * Uses DeepSeek AI to intelligently parse booking confirmation emails
+   * Smart preprocessing ensures emails fit within token limits
    */
   static async parseBookingEmail(emailBody: string, subject: string): Promise<ParsedBooking[]> {
     console.log('🤖 [AI Parser] Starting AI-powered email parsing...');
     console.log(`📧 Subject: ${subject}`);
     
-    // Pre-filter promotional emails to save API calls
+    // Pre-filter promotional emails
     if (this.isLikelyPromotionalEmail(subject, emailBody)) {
       console.log('📢 [AI Parser] Skipping promotional email (no booking keywords found)');
       return [];
     }
     
-    // Try DeepSeek first (same AI as Rachel)
+    // Smart content extraction - this is key for fitting within token limits
+    const extractedContent = this.intelligentContentExtraction(emailBody, subject);
+    
+    // Parse with DeepSeek
     try {
       console.log('🧠 [AI Parser] Using DeepSeek (Rachel\'s AI) for parsing...');
-      return await this.parseWithDeepSeek(emailBody, subject);
-    } catch (deepseekError) {
-      console.warn('⚠️ [AI Parser] DeepSeek failed, falling back to Claude:', deepseekError);
-      
-      // Fall back to Claude
-      try {
-        console.log('🧠 [AI Parser] Using Claude as backup...');
-        return await this.parseWithClaude(emailBody, subject);
-      } catch (claudeError) {
-        console.error('❌ [AI Parser] Both DeepSeek and Claude failed');
-        throw claudeError;
-      }
+      return await this.parseWithDeepSeek(extractedContent, subject);
+    } catch (error) {
+      console.error('❌ [AI Parser] DeepSeek parsing failed:', error);
+      throw error;
     }
   }
   
   /**
-   * Parse using DeepSeek via OpenRouter (same as Rachel AI companion)
+   * Parse using DeepSeek via OpenRouter
    */
-  private static async parseWithDeepSeek(emailBody: string, subject: string): Promise<ParsedBooking[]> {
+  private static async parseWithDeepSeek(emailContent: string, subject: string): Promise<ParsedBooking[]> {
     const currentYear = new Date().getFullYear();
     const nextYear = currentYear + 1;
     
     const systemPrompt = `You are an expert at extracting structured travel booking information from confirmation emails.
 
-Your task is to analyze booking confirmation emails from ANY source (airlines, hotels, car rentals, trains, Expedia, Booking.com, American Express, etc.) and extract ALL booking details into a structured JSON format.
+Your task is to analyze booking confirmation emails from ANY source (airlines, hotels, car rentals, trains, Expedia, Booking.com, American Express Travel, etc.) and extract ALL booking details into a structured JSON format.
 
 CRITICAL RULES:
 1. Extract ALL travelers - don't miss any passenger/guest names
 2. For flights, extract EVERY segment (outbound, return, connections)
 3. Use ISO date format (YYYY-MM-DD) for all dates
-4. Use 12-hour format with AM/PM for times (e.g., "5:00 AM", "2:30 PM", "11:45 AM") - NEVER use 24-hour format
+4. Use 12-hour format with AM/PM for times (e.g., "5:00 AM", "2:30 PM") - NEVER use 24-hour format
 5. Extract ALL confirmation numbers
-6. If information is missing, use null (don't guess or hallucinate)
-7. For multi-traveler bookings, list ALL travelers with their details
-8. Extract airport codes (IATA) for flights
-9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
-10. HOTEL CITY IS CRITICAL: For hotels, ALWAYS try to extract city from: hotel name (e.g., "Omni Houston Hotel" → "Houston"), address, or email context. Only use null if absolutely no city information exists anywhere in the email
-11. SMART YEAR DETECTION: If the email/screenshot doesn't show a clear year, or if you extract a date from an image, default to ${currentYear} or ${nextYear}. Travel bookings are NEVER for past years (2023, 2022, etc.). If you see "Nov 6" without a year in an image, assume it's ${currentYear} or ${nextYear}. For OCR text from screenshots, years are often misread - use ${currentYear} as default.
+6. If information is missing, use null (don't guess)
+7. Extract airport codes (IATA 3-letter codes) for flights
+8. Identify the booking source (airline name, hotel chain, OTA)
+9. For hotels, extract city from hotel name or address
+10. YEAR: Default to ${currentYear} or ${nextYear} for travel bookings - never past years
 
-Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`;
+Return ONLY valid JSON array. No explanations, no markdown, just JSON.`;
 
-    const userPrompt = `Extract ALL booking details from this confirmation email. Pay special attention to extracting ALL travelers.
+    const userPrompt = `Extract ALL booking details from this confirmation email.
 
 Subject: ${subject}
 
 Email Content:
-${emailBody}
+${emailContent}
 
-Return a JSON array of ParsedBooking objects with this structure:
-{
+Return a JSON array with this structure:
+[{
   "type": "flight" | "hotel" | "car" | "train" | "activity",
   "confirmationNumber": "string",
   "source": "airline/hotel/OTA name",
-  "travelers": [
-    {
-      "firstName": "string",
-      "lastName": "string",
-      "email": "string or null",
-      "phone": "string or null",
-      "frequentFlyerNumber": "string or null"
-    }
-  ],
-  "flights": [ /* for flight bookings */
-    {
-      "airline": "string",
-      "flightNumber": "string (e.g., UA776)",
-      "departureAirport": "IATA code",
-      "arrivalAirport": "IATA code",
-      "departureCity": "full city name",
-      "arrivalCity": "full city name",
-      "departureDate": "YYYY-MM-DD",
-      "departureTime": "H:MM AM/PM (e.g., 5:00 AM, 2:30 PM)",
-      "arrivalDate": "YYYY-MM-DD",
-      "arrivalTime": "H:MM AM/PM (e.g., 6:25 AM, 11:45 PM)",
-      "duration": "string or null",
-      "aircraft": "string or null",
-      "class": "string or null",
-      "seatNumber": "string or null"
-    }
-  ],
-  "hotel": { /* for hotel bookings */
-    "name": "hotel name",
-    "address": "full street address",
-    "city": "city name (REQUIRED - extract from address or hotel name)",
-    "checkInDate": "YYYY-MM-DD",
-    "checkInTime": "HH:MM or null",
-    "checkOutDate": "YYYY-MM-DD",
-    "checkOutTime": "HH:MM or null",
-    "roomType": "string or null",
-    "numberOfNights": number or null
-  },
-  "car": { /* for car rentals */
-    "company": "rental company name",
-    "pickupLocation": "pickup address",
-    "pickupCity": "city name",
-    "dropoffLocation": "dropoff address",
-    "dropoffCity": "city name",
-    "pickupDate": "YYYY-MM-DD",
-    "pickupTime": "HH:MM",
-    "dropoffDate": "YYYY-MM-DD",
-    "dropoffTime": "HH:MM",
-    "carType": "string or null"
-  },
-  "train": { /* for train bookings */
-    "operator": "train operator/company",
-    "trainNumber": "string",
-    "departureStation": "station name",
-    "arrivalStation": "station name",
+  "travelers": [{"firstName": "string", "lastName": "string", "email": "string or null"}],
+  "flights": [{
+    "airline": "string",
+    "flightNumber": "string (e.g., UA776)",
+    "departureAirport": "IATA code",
+    "arrivalAirport": "IATA code",
     "departureCity": "city name",
     "arrivalCity": "city name",
     "departureDate": "YYYY-MM-DD",
-    "departureTime": "HH:MM",
+    "departureTime": "H:MM AM/PM",
     "arrivalDate": "YYYY-MM-DD",
-    "arrivalTime": "HH:MM",
+    "arrivalTime": "H:MM AM/PM",
     "class": "string or null",
-    "seatNumber": "string or null",
-    "carNumber": "string or null"
+    "seatNumber": "string or null"
+  }],
+  "hotel": {
+    "name": "string",
+    "address": "string",
+    "city": "string",
+    "checkInDate": "YYYY-MM-DD",
+    "checkInTime": "string or null",
+    "checkOutDate": "YYYY-MM-DD",
+    "roomType": "string or null"
+  },
+  "car": {
+    "company": "string",
+    "pickupLocation": "string",
+    "pickupCity": "string",
+    "pickupDate": "YYYY-MM-DD",
+    "pickupTime": "string",
+    "dropoffDate": "YYYY-MM-DD",
+    "dropoffTime": "string"
   },
   "totalCost": number or null,
   "currency": "string or null"
-}`;
+}]
+
+If no valid booking found, return: []`;
 
     const messages = [
       { role: 'system', content: systemPrompt },
@@ -297,7 +518,7 @@ Return a JSON array of ParsedBooking objects with this structure:
       body: JSON.stringify({
         model: DEEPSEEK_MODEL,
         messages,
-        temperature: 0, // Deterministic for data extraction
+        temperature: 0,
         max_tokens: 4000,
       })
     });
@@ -329,20 +550,19 @@ Return a JSON array of ParsedBooking objects with this structure:
 
     const data = await response.json();
     
-    // Robust null checking for DeepSeek response structure
+    // Robust response validation
     if (!data || typeof data !== 'object') {
       throw new Error('Invalid DeepSeek response: not an object');
     }
     
     if (!data.choices || !Array.isArray(data.choices) || data.choices.length === 0) {
-      console.error('DeepSeek response missing choices:', JSON.stringify(data).substring(0, 500));
+      console.error('DeepSeek response structure:', JSON.stringify(data).substring(0, 500));
       throw new Error('Invalid DeepSeek response: missing choices array');
     }
     
     const firstChoice = data.choices[0];
     if (!firstChoice || !firstChoice.message) {
-      console.error('DeepSeek response missing message:', JSON.stringify(firstChoice).substring(0, 500));
-      throw new Error('Invalid DeepSeek response: missing message in first choice');
+      throw new Error('Invalid DeepSeek response: missing message');
     }
     
     const content = firstChoice.message.content;
@@ -354,168 +574,60 @@ Return a JSON array of ParsedBooking objects with this structure:
   }
   
   /**
-   * Parse using Claude as backup
-   */
-  private static async parseWithClaude(emailBody: string, subject: string): Promise<ParsedBooking[]> {
-    const currentYear = new Date().getFullYear();
-    const nextYear = currentYear + 1;
-    
-    const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 4000,
-      temperature: 0, // Use 0 for deterministic extraction
-      system: `You are an expert at extracting structured travel booking information from confirmation emails.
-
-Your task is to analyze booking confirmation emails from ANY source (airlines, hotels, car rentals, trains, Expedia, Booking.com, American Express, etc.) and extract ALL booking details into a structured JSON format.
-
-CRITICAL RULES:
-1. Extract ALL travelers - don't miss any passenger/guest names
-2. For flights, extract EVERY segment (outbound, return, connections)
-3. Use ISO date format (YYYY-MM-DD) for all dates
-4. Use 12-hour format with AM/PM for times (e.g., "5:00 AM", "2:30 PM", "11:45 AM") - NEVER use 24-hour format
-5. Extract ALL confirmation numbers
-6. If information is missing, use null (don't guess or hallucinate)
-7. For multi-traveler bookings, list ALL travelers with their details
-8. Extract airport codes (IATA) for flights
-9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
-10. HOTEL CITY IS CRITICAL: For hotels, ALWAYS try to extract city from: hotel name (e.g., "Omni Houston Hotel" → "Houston"), address, or email context. Only use null if absolutely no city information exists anywhere in the email
-11. SMART YEAR DETECTION: If the email/screenshot doesn't show a clear year, or if you extract a date from an image, default to ${currentYear} or ${nextYear}. Travel bookings are NEVER for past years (2023, 2022, etc.). If you see "Nov 6" without a year in an image, assume it's ${currentYear} or ${nextYear}. For OCR text from screenshots, years are often misread - use ${currentYear} as default.
-
-Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`,
-        messages: [
-          {
-            role: 'user',
-            content: `Extract ALL booking details from this confirmation email. Pay special attention to extracting ALL travelers.
-
-Subject: ${subject}
-
-Email Content:
-${emailBody}
-
-Return a JSON array of ParsedBooking objects with this structure:
-{
-  "type": "flight" | "hotel" | "car" | "train" | "activity",
-  "confirmationNumber": "string",
-  "source": "airline/hotel/OTA name",
-  "travelers": [
-    {
-      "firstName": "string",
-      "lastName": "string",
-      "email": "string or null",
-      "phone": "string or null",
-      "frequentFlyerNumber": "string or null"
-    }
-  ],
-  "flights": [ /* for flight bookings */
-    {
-      "airline": "string",
-      "flightNumber": "string (e.g., UA776)",
-      "departureAirport": "IATA code",
-      "arrivalAirport": "IATA code",
-      "departureCity": "full city name",
-      "arrivalCity": "full city name",
-      "departureDate": "YYYY-MM-DD",
-      "departureTime": "H:MM AM/PM (e.g., 5:00 AM, 2:30 PM)",
-      "arrivalDate": "YYYY-MM-DD",
-      "arrivalTime": "H:MM AM/PM (e.g., 6:25 AM, 11:45 PM)",
-      "duration": "string or null",
-      "aircraft": "string or null",
-      "class": "string or null",
-      "seatNumber": "string or null"
-    }
-  ],
-  "hotel": { /* for hotel bookings */
-    "name": "hotel name",
-    "address": "full street address",
-    "city": "city name (REQUIRED - extract from address or hotel name)",
-    "checkInDate": "YYYY-MM-DD",
-    "checkInTime": "H:MM AM/PM or null",
-    "checkOutDate": "YYYY-MM-DD",
-    "checkOutTime": "H:MM AM/PM or null",
-    "roomType": "string or null",
-    "numberOfNights": number or null
-  },
-  "car": { /* for car rentals */
-    "company": "rental company name",
-    "pickupLocation": "pickup address",
-    "pickupCity": "city name",
-    "dropoffLocation": "dropoff address",
-    "dropoffCity": "city name",
-    "pickupDate": "YYYY-MM-DD",
-    "pickupTime": "H:MM AM/PM",
-    "dropoffDate": "YYYY-MM-DD",
-    "dropoffTime": "H:MM AM/PM",
-    "carType": "string or null"
-  },
-  "train": { /* for train bookings */
-    "operator": "train operator/company",
-    "trainNumber": "string",
-    "departureStation": "station name",
-    "arrivalStation": "station name",
-    "departureCity": "city name",
-    "arrivalCity": "city name",
-    "departureDate": "YYYY-MM-DD",
-    "departureTime": "H:MM AM/PM",
-    "arrivalDate": "YYYY-MM-DD",
-    "arrivalTime": "H:MM AM/PM",
-    "class": "string or null",
-    "seatNumber": "string or null",
-    "carNumber": "string or null"
-  },
-  "totalCost": number or null,
-  "currency": "string or null"
-}`
-          }
-        ],
-      });
-
-    const content = response.content[0];
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type from Claude');
-    }
-
-    return this.parseAIResponse(content.text);
-  }
-  
-  /**
-   * Shared method to parse AI response (works for both DeepSeek and Claude)
+   * Parse AI response and extract bookings
+   * Handles cases where DeepSeek adds explanatory text after the JSON
    */
   private static parseAIResponse(responseText: string): ParsedBooking[] {
     try {
-      // Extract JSON from response (AI might wrap it in markdown)
       let jsonText = responseText.trim();
       
       // Remove markdown code blocks if present
       if (jsonText.startsWith('```json')) {
-        jsonText = jsonText.replace(/^```json\s*/,'').replace(/\s*```$/,'');
+        jsonText = jsonText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
       } else if (jsonText.startsWith('```')) {
-        jsonText = jsonText.replace(/^```\s*/,'').replace(/\s*```$/,'');
+        jsonText = jsonText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
+      // Extract JSON array - DeepSeek sometimes adds explanatory text after the JSON
+      // Find the JSON array boundaries
+      const arrayStart = jsonText.indexOf('[');
+      if (arrayStart !== -1) {
+        let depth = 0;
+        let arrayEnd = -1;
+        
+        for (let i = arrayStart; i < jsonText.length; i++) {
+          if (jsonText[i] === '[') depth++;
+          else if (jsonText[i] === ']') {
+            depth--;
+            if (depth === 0) {
+              arrayEnd = i + 1;
+              break;
+            }
+          }
+        }
+        
+        if (arrayEnd !== -1) {
+          jsonText = jsonText.substring(arrayStart, arrayEnd);
+        }
       }
 
       const parsedBookings: ParsedBooking[] = JSON.parse(jsonText);
       
       console.log(`✅ [AI Parser] Successfully extracted ${parsedBookings.length} booking(s)`);
       
-      // Log summary for debugging
+      // Log summary
       parsedBookings.forEach((booking, idx) => {
-        console.log(`📋 Booking ${idx + 1}:`);
-        console.log(`   Type: ${booking.type}`);
-        console.log(`   Source: ${booking.source}`);
+        console.log(`📋 Booking ${idx + 1}: ${booking.type} from ${booking.source}`);
         console.log(`   Confirmation: ${booking.confirmationNumber}`);
         console.log(`   Travelers: ${booking.travelers?.length || 0}`);
         
         if (booking.flights) {
-          console.log(`   Flights: ${booking.flights.length} segments`);
           booking.flights.forEach((flight, i) => {
-            console.log(`     ${i + 1}. ${flight.airline} ${flight.flightNumber}: ${flight.departureAirport}→${flight.arrivalAirport} on ${flight.departureDate}`);
+            console.log(`   Flight ${i + 1}: ${flight.airline} ${flight.flightNumber}: ${flight.departureAirport}→${flight.arrivalAirport}`);
           });
         }
-        
-        if (booking.travelers) {
-          console.log(`   Traveler Details:`);
-          booking.travelers.forEach((traveler, i) => {
-            console.log(`     ${i + 1}. ${traveler.firstName} ${traveler.lastName}`);
-          });
+        if (booking.hotel) {
+          console.log(`   Hotel: ${booking.hotel.name} in ${booking.hotel.city}`);
         }
       });
 
@@ -523,34 +635,25 @@ Return a JSON array of ParsedBooking objects with this structure:
       
     } catch (error) {
       console.error('❌ [AI Parser] Error parsing AI response:', error);
-      
-      // If JSON parsing fails, log the raw response for debugging
       if (error instanceof SyntaxError) {
-        console.error('❌ [AI Parser] Failed to parse JSON response');
         console.error('Raw response:', responseText.substring(0, 500));
       }
-      
       throw error;
     }
   }
   
   /**
-   * Smart date normalization - fixes past dates from OCR/AI extraction
-   * If a date is more than 1 year in the past, it's clearly an OCR error (wrong year)
-   * Adjusts to current or next year to match the most likely correct date
-   * Uses conservative 1-year threshold to avoid breaking near-term cross-year trips
+   * Normalize date year - fixes OCR errors with wrong years
    */
   private static normalizeDateYear(dateString: string): string {
     if (!dateString || !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
-      return dateString; // Invalid format, return as-is
+      return dateString;
     }
 
     const date = new Date(dateString);
     const now = new Date();
     const yearDifference = now.getFullYear() - date.getFullYear();
 
-    // Only fix dates that are clearly wrong (more than 1 year old)
-    // This preserves recent past dates (last-minute bookings, late imports)
     if (yearDifference > 1 || (yearDifference === 1 && now.getMonth() - date.getMonth() > 6)) {
       console.log(`⚠️ [Date Normalizer] Date ${dateString} is ${yearDifference}+ years old - likely OCR error`);
       
@@ -558,75 +661,64 @@ Return a JSON array of ParsedBooking objects with this structure:
       const month = date.getMonth();
       const day = date.getDate();
       
-      // Try current year first
       const thisYear = new Date(currentYear, month, day);
-      if (thisYear.getTime() >= now.getTime() - (30 * 24 * 60 * 60 * 1000)) { // Allow 30 days in past for immediate travel
+      if (thisYear.getTime() >= now.getTime() - (30 * 24 * 60 * 60 * 1000)) {
         const correctedDate = thisYear.toISOString().split('T')[0];
-        console.log(`✅ [Date Normalizer] Corrected ${dateString} → ${correctedDate} (current year)`);
+        console.log(`✅ [Date Normalizer] Corrected ${dateString} → ${correctedDate}`);
         return correctedDate;
       }
       
-      // If that's too far in past, use next year
       const nextYear = new Date(currentYear + 1, month, day);
       const correctedDate = nextYear.toISOString().split('T')[0];
-      console.log(`✅ [Date Normalizer] Corrected ${dateString} → ${correctedDate} (next year)`);
+      console.log(`✅ [Date Normalizer] Corrected ${dateString} → ${correctedDate}`);
       return correctedDate;
     }
 
-    return dateString; // Date is recent enough, keep as-is
+    return dateString;
   }
 
   /**
-   * Normalize time to 12-hour AM/PM format for consistent display
-   * Converts 24-hour format (05:00) to 12-hour AM/PM (5:00 AM)
-   * Leaves already-formatted times (5:00 AM) unchanged
+   * Normalize time to 12-hour AM/PM format
    */
   static normalizeTimeToAmPm(time: string | undefined): string | undefined {
     if (!time) return undefined;
     
-    // Already has AM/PM - return as-is (normalize spacing/case)
     if (/\s*(AM|PM|am|pm)\s*$/i.test(time)) {
-      // Normalize format: "5:00AM" -> "5:00 AM", "5:00  PM" -> "5:00 PM"
       return time.replace(/\s*(AM|PM)\s*$/i, (match) => ' ' + match.trim().toUpperCase());
     }
     
-    // 24-hour format (HH:MM or H:MM)
     const match24 = time.match(/^(\d{1,2}):(\d{2})$/);
     if (match24) {
       let hour = parseInt(match24[1], 10);
       const minute = match24[2];
       
       if (hour === 0) {
-        return `12:${minute} AM`; // Midnight
+        return `12:${minute} AM`;
       } else if (hour < 12) {
         return `${hour}:${minute} AM`;
       } else if (hour === 12) {
-        return `12:${minute} PM`; // Noon
+        return `12:${minute} PM`;
       } else {
         return `${hour - 12}:${minute} PM`;
       }
     }
     
-    // Unknown format - return as-is
-    console.warn(`[Time Normalizer] ⚠️ Unknown time format: "${time}"`);
+    console.warn(`[Time Normalizer] Unknown time format: "${time}"`);
     return time;
   }
 
   /**
-   * Convert 12-hour AM/PM time to 24-hour format for ISO timestamp generation
-   * Converts "5:00 AM" -> "05:00", "2:30 PM" -> "14:30"
+   * Convert 12-hour AM/PM time to 24-hour format
    */
   static convertTo24Hour(time: string | undefined): string | undefined {
     if (!time) return undefined;
     
-    // Already 24-hour format
     const match24 = time.match(/^(\d{1,2}):(\d{2})$/);
     if (match24) {
       const hour = match24[1].padStart(2, '0');
       return `${hour}:${match24[2]}`;
     }
     
-    // 12-hour AM/PM format
     const matchAmPm = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
     if (matchAmPm) {
       let hour = parseInt(matchAmPm[1], 10);
@@ -634,21 +726,19 @@ Return a JSON array of ParsedBooking objects with this structure:
       const period = matchAmPm[3].toUpperCase();
       
       if (period === 'AM') {
-        if (hour === 12) hour = 0; // 12:xx AM -> 00:xx
+        if (hour === 12) hour = 0;
       } else {
-        if (hour !== 12) hour += 12; // PM and not 12 -> add 12
+        if (hour !== 12) hour += 12;
       }
       
       return `${hour.toString().padStart(2, '0')}:${minute}`;
     }
     
-    console.warn(`[Time Converter] ⚠️ Unknown time format for 24h conversion: "${time}"`);
     return time;
   }
 
   /**
    * Convert AI-parsed bookings to database format
-   * Stores booking-specific data in the `details` JSONB column
    */
   static convertToDBFormat(aiBooking: ParsedBooking, userId: string) {
     const dbBookings: any[] = [];
@@ -658,23 +748,14 @@ Return a JSON array of ParsedBooking objects with this structure:
         const title = `${flight.airline} ${flight.flightNumber}: ${flight.departureCity} → ${flight.arrivalCity}`;
         const location = `${flight.departureAirport} → ${flight.arrivalAirport}`;
         
-        // Normalize dates (fix OCR errors with wrong years)
         const normalizedDepartureDate = this.normalizeDateYear(flight.departureDate);
         const normalizedArrivalDate = this.normalizeDateYear(flight.arrivalDate);
-        
-        // CRITICAL: Normalize times to 12-hour AM/PM format for consistent display
-        // This ensures AI email imports match TripIt imports visually
         const normalizedDepartureTime = this.normalizeTimeToAmPm(flight.departureTime);
         const normalizedArrivalTime = this.normalizeTimeToAmPm(flight.arrivalTime);
-        
-        // Convert time to 24-hour format for ISO timestamp generation (for monitoring)
         const departureTime24 = this.convertTo24Hour(flight.departureTime) || flight.departureTime;
-        
-        // Combine date + time into ISO 8601 timestamp for Rachel AI monitoring
-        // Default to UTC if no timezone info available (will be refined by airport lookup)
         const departureTimestamp = `${normalizedDepartureDate}T${departureTime24}:00Z`;
         
-        console.log(`[Time Normalizer] 🕐 Flight ${flight.flightNumber}: ${flight.departureTime} → ${normalizedDepartureTime}, ISO: ${departureTimestamp}`);
+        console.log(`[Time Normalizer] Flight ${flight.flightNumber}: ${flight.departureTime} → ${normalizedDepartureTime}`);
         
         dbBookings.push({
           userId,
@@ -689,7 +770,6 @@ Return a JSON array of ParsedBooking objects with this structure:
           notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
           status: 'confirmed' as const,
           details: {
-            // Flight-specific details (matching manual edit form structure)
             airline: flight.airline,
             flightNumber: flight.flightNumber,
             departure: {
@@ -708,13 +788,8 @@ Return a JSON array of ParsedBooking objects with this structure:
             seatNumber: flight.seatNumber,
             terminal: flight.terminal,
             gate: flight.gate,
-            baggage: null, // Can be extracted from email if available
-            
-            // CRITICAL: ISO 8601 timestamp for Rachel AI timezone-aware monitoring
-            // Format: YYYY-MM-DDTHH:MM:SS±HH:MM (will be refined by airport timezone lookup)
+            baggage: null,
             departureTime: departureTimestamp,
-            
-            // Booking metadata
             travelers: aiBooking.travelers,
             totalCost: aiBooking.totalCost,
             currency: aiBooking.currency,
@@ -724,27 +799,21 @@ Return a JSON array of ParsedBooking objects with this structure:
       });
     } else if (aiBooking.type === 'hotel' && aiBooking.hotel) {
       const title = aiBooking.hotel.name;
-      
-      // Extract city - use extracted city, or fallback to parsing from hotel name/address
       let location = aiBooking.hotel.city;
       
       if (!location || location === 'undefined') {
-        // Try to extract city from hotel name (e.g., "Omni Houston Hotel" → "Houston")
         const cityMatch = title.match(/\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+Hotel/i);
         if (cityMatch) {
           location = cityMatch[1];
-          console.log(`[Hotel Parser] 🏨 Extracted city "${location}" from hotel name: "${title}"`);
+          console.log(`[Hotel Parser] Extracted city "${location}" from hotel name`);
         } else if (aiBooking.hotel.address) {
-          // Try to extract from address
           const addressParts = aiBooking.hotel.address.split(',');
           if (addressParts.length >= 2) {
             location = addressParts[addressParts.length - 2].trim();
-            console.log(`[Hotel Parser] 🏨 Extracted city "${location}" from address: "${aiBooking.hotel.address}"`);
           }
         }
       }
       
-      // Normalize hotel check-in/out times to 12-hour AM/PM format
       const normalizedCheckIn = this.normalizeTimeToAmPm(aiBooking.hotel.checkInTime);
       const normalizedCheckOut = this.normalizeTimeToAmPm(aiBooking.hotel.checkOutTime);
       
@@ -773,9 +842,7 @@ Return a JSON array of ParsedBooking objects with this structure:
       });
     } else if (aiBooking.type === 'car' && aiBooking.car) {
       const title = `${aiBooking.car.company} Car Rental`;
-      const location = `${aiBooking.car.pickupCity}`;
-      
-      // Normalize car pickup/dropoff times to 12-hour AM/PM format
+      const location = aiBooking.car.pickupCity;
       const normalizedPickup = this.normalizeTimeToAmPm(aiBooking.car.pickupTime);
       const normalizedDropoff = this.normalizeTimeToAmPm(aiBooking.car.dropoffTime);
       
@@ -807,10 +874,8 @@ Return a JSON array of ParsedBooking objects with this structure:
     } else if (aiBooking.type === 'train' && aiBooking.train) {
       const title = `${aiBooking.train.operator} ${aiBooking.train.trainNumber}: ${aiBooking.train.departureCity} → ${aiBooking.train.arrivalCity}`;
       const location = `${aiBooking.train.departureStation} → ${aiBooking.train.arrivalStation}`;
-      
-      // Normalize train departure/arrival times to 12-hour AM/PM format
-      const normalizedTrainDeparture = this.normalizeTimeToAmPm(aiBooking.train.departureTime);
-      const normalizedTrainArrival = this.normalizeTimeToAmPm(aiBooking.train.arrivalTime);
+      const normalizedDeparture = this.normalizeTimeToAmPm(aiBooking.train.departureTime);
+      const normalizedArrival = this.normalizeTimeToAmPm(aiBooking.train.arrivalTime);
       
       dbBookings.push({
         userId,
@@ -819,8 +884,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         confirmationNumber: aiBooking.confirmationNumber,
         startDate: this.normalizeDateYear(aiBooking.train.departureDate),
         endDate: this.normalizeDateYear(aiBooking.train.arrivalDate),
-        startTime: normalizedTrainDeparture,
-        endTime: normalizedTrainArrival,
+        startTime: normalizedDeparture,
+        endTime: normalizedArrival,
         location,
         notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
         status: 'confirmed' as const,
@@ -840,130 +905,22 @@ Return a JSON array of ParsedBooking objects with this structure:
           source: aiBooking.source,
         }
       });
+    } else if (aiBooking.type === 'activity') {
+      dbBookings.push({
+        userId,
+        type: 'activity' as const,
+        title: aiBooking.source || 'Activity',
+        confirmationNumber: aiBooking.confirmationNumber,
+        status: 'confirmed' as const,
+        details: {
+          travelers: aiBooking.travelers,
+          totalCost: aiBooking.totalCost,
+          currency: aiBooking.currency,
+          source: aiBooking.source,
+        }
+      });
     }
     
     return dbBookings;
-  }
-}
-
-/**
- * Helper function to create expense records from booking data
- * FIXED: Proper TypeScript types, duplicate checking, correct amount handling
- */
-export async function createExpenseFromBooking(
-  booking: { 
-    id: number;
-    type: string;
-    title: string;
-    totalCost?: number | string;
-    currency?: string;
-    paymentMethod?: string;
-    startDate: string;
-    startTime?: string | null;
-    tripId?: number | null;
-    journeyId?: number | null;
-    details?: Record<string, any>;
-  },
-  userId: string,
-  storage: {
-    getExpenseByBooking: (bookingId: number, userId: string) => Promise<any>;
-    getExpenseCategoryByCode: (code: string) => Promise<any>;
-    createExpenseCategory: (category: any) => Promise<any>;
-    createExpense: (expense: any) => Promise<any>;
-  }
-): Promise<any | null> {
-  try {
-    // DUPLICATE CHECK: Don't create expense if one already exists for this booking
-    const existingExpense = await storage.getExpenseByBooking(booking.id, userId);
-    if (existingExpense) {
-      console.log(`[Expense] Expense already exists for booking ${booking.id}, skipping duplicate creation`);
-      return existingExpense;
-    }
-
-    // Check if booking has cost data
-    const totalCost = booking.totalCost || booking.details?.totalCost;
-    const currency = booking.currency || booking.details?.currency || 'USD';
-    const paymentMethod = booking.paymentMethod || booking.details?.paymentMethod;
-
-    if (!totalCost || Number(totalCost) <= 0) {
-      console.log(`[Expense] No cost data for booking ${booking.id}, skipping expense creation`);
-      return null;
-    }
-
-    // FIXED: Convert amount to number, not string
-    const amountNumber = typeof totalCost === 'string' ? parseFloat(totalCost) : totalCost;
-    
-    if (isNaN(amountNumber) || amountNumber <= 0) {
-      console.log(`[Expense] Invalid amount for booking ${booking.id}: ${totalCost}`);
-      return null;
-    }
-
-    // Map booking type to expense category code
-    const categoryCodeMap: Record<string, string> = {
-      'flight': 'flight',
-      'hotel': 'hotel',
-      'car': 'car',
-      'train': 'train',
-      'activity': 'activity',
-      'restaurant': 'food',
-      'transport': 'transport',
-    };
-
-    const categoryCode = categoryCodeMap[booking.type] || 'other';
-
-    // Get or create the expense category
-    let category = await storage.getExpenseCategoryByCode(categoryCode);
-    
-    if (!category) {
-      // Create default category if it doesn't exist
-      const categoryLabels: Record<string, { label: string; icon: string; color: string }> = {
-        'flight': { label: 'Flights', icon: '✈️', color: '#3b82f6' },
-        'hotel': { label: 'Hotels', icon: '🏨', color: '#10b981' },
-        'car': { label: 'Car Rentals', icon: '🚗', color: '#f59e0b' },
-        'train': { label: 'Trains', icon: '🚄', color: '#8b5cf6' },
-        'activity': { label: 'Activities', icon: '🎭', color: '#ec4899' },
-        'food': { label: 'Food & Dining', icon: '🍽️', color: '#ef4444' },
-        'transport': { label: 'Transportation', icon: '🚕', color: '#06b6d4' },
-        'other': { label: 'Other', icon: '💰', color: '#6b7280' },
-      };
-
-      const categoryData = categoryLabels[categoryCode] || categoryLabels['other'];
-      
-      category = await storage.createExpenseCategory({
-        code: categoryCode,
-        label: categoryData.label,
-        icon: categoryData.icon,
-        color: categoryData.color,
-        isActive: true,
-        displayOrder: 0,
-      });
-      
-      console.log(`[Expense] Created new category: ${categoryCode}`);
-    }
-
-    // Create expense record with proper types
-    const expenseData = {
-      userId,
-      bookingId: booking.id,
-      tripId: booking.tripId || null,
-      journeyId: booking.journeyId || null,
-      title: booking.title,
-      description: `Auto-imported from ${booking.type} booking`,
-      categoryId: category.id,
-      amount: amountNumber, // FIXED: Now properly a number
-      currency,
-      paymentMethod: paymentMethod || null,
-      expenseDate: booking.startDate,
-      expenseTime: booking.startTime || null,
-      source: 'auto_parsed' as const,
-    };
-
-    const expense = await storage.createExpense(expenseData);
-    console.log(`[Expense] Created expense ${expense.id} for booking ${booking.id}: ${currency} ${amountNumber}`);
-    
-    return expense;
-  } catch (error) {
-    console.error('[Expense] Failed to create expense from booking:', error);
-    return null;
   }
 }
