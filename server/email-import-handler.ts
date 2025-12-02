@@ -247,20 +247,22 @@ export async function handleEmailImportFromGmail(
           
           for (const dbBooking of dbBookings) {
             try {
-              // Check for duplicates using confirmation number and start date
+              // Check for duplicates using confirmation number, start date, AND title
+              // Title is important for multi-leg flights which share confirmation but have different routes
               const existingBooking = await db.select()
                 .from(travelBookings)
                 .where(
                   and(
                     eq(travelBookings.confirmationNumber, dbBooking.confirmationNumber),
                     eq(travelBookings.startDate, dbBooking.startDate),
+                    eq(travelBookings.title, dbBooking.title),
                     eq(travelBookings.userId, userId)
                   )
                 )
                 .limit(1);
               
               if (existingBooking.length > 0) {
-                console.log(`⚠️ Duplicate booking skipped: ${dbBooking.confirmationNumber} on ${dbBooking.startDate}`);
+                console.log(`⚠️ Duplicate booking skipped: ${dbBooking.confirmationNumber} - ${dbBooking.title} on ${dbBooking.startDate}`);
                 continue;
               }
               
