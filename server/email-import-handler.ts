@@ -246,6 +246,9 @@ export async function handleEmailImportFromGmail(
         // Track which confirmation numbers have had expenses created (avoid double-counting multi-leg flights)
         const expenseCreatedForConfirmation = new Set<string>();
         
+        // Track which confirmation numbers have been assigned to which trip (multi-leg flights stay together)
+        const tripIdForConfirmation = new Map<string, number>();
+        
         for (const aiBooking of aiBookings) {
           const dbBookings = AIEmailParser.convertToDBFormat(aiBooking, userId);
           
@@ -257,6 +260,25 @@ export async function handleEmailImportFromGmail(
             });
           }
           console.log(`📋 [DB Format] Converting to ${dbBookings.length} database booking(s)`);
+          
+          // Check if any existing booking with this confirmation already has a trip assignment
+          const confirmationNumber = aiBooking.confirmationNumber;
+          if (confirmationNumber && !tripIdForConfirmation.has(confirmationNumber)) {
+            const existingWithTrip = await db.select({ tripId: travelBookings.tripId })
+              .from(travelBookings)
+              .where(
+                and(
+                  eq(travelBookings.confirmationNumber, confirmationNumber),
+                  eq(travelBookings.userId, userId)
+                )
+              )
+              .limit(1);
+            
+            if (existingWithTrip.length > 0 && existingWithTrip[0].tripId) {
+              tripIdForConfirmation.set(confirmationNumber, existingWithTrip[0].tripId);
+              console.log(`🔗 [Multi-leg] Found existing trip ${existingWithTrip[0].tripId} for confirmation ${confirmationNumber}`);
+            }
+          }
           
           for (const dbBooking of dbBookings) {
             console.log(`🔍 [Processing] ${dbBooking.type}: "${dbBooking.title}" (${dbBooking.confirmationNumber}) on ${dbBooking.startDate}`);
@@ -282,8 +304,24 @@ export async function handleEmailImportFromGmail(
               }
               console.log(`✅ [New Booking] Will insert: ${dbBooking.title}`);
               
-              // Auto-assign to trip BEFORE inserting (function mutates dbBooking.tripId)
-              await autoAssignBookingToTrip(userId, dbBooking, storage);
+              // MULTI-LEG FLIGHT HANDLING: Force all legs to the same trip
+              const bookingConfirmation = dbBooking.confirmationNumber || '';
+              const forcedTripId = tripIdForConfirmation.get(bookingConfirmation);
+              
+              if (forcedTripId) {
+                // Force this leg to the same trip as previous legs
+                dbBooking.tripId = forcedTripId;
+                console.log(`🔗 [Multi-leg] Forcing ${dbBooking.title} to trip ${forcedTripId} (same confirmation)`);
+              } else {
+                // First leg - use auto-assignment
+                await autoAssignBookingToTrip(userId, dbBooking, storage);
+                
+                // Track this trip for subsequent legs with the same confirmation
+                if (dbBooking.tripId && bookingConfirmation) {
+                  tripIdForConfirmation.set(bookingConfirmation, dbBooking.tripId);
+                  console.log(`🔗 [Multi-leg] First leg assigned to trip ${dbBooking.tripId}, tracking for confirmation ${bookingConfirmation}`);
+                }
+              }
               
               // Track the assigned trip for the confirmation email
               if (dbBooking.tripId && !assignedTripId) {
