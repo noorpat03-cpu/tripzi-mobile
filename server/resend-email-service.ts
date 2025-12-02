@@ -250,21 +250,84 @@ function formatContentForEmail(content: string): string {
   return formatted;
 }
 
-// Send import confirmation email
+// Booking detail for confirmation email
+export interface BookingDetail {
+  type: 'flight' | 'hotel' | 'car' | 'train' | 'activity';
+  title: string;
+  confirmationNumber: string;
+  startDate: string;
+  endDate?: string;
+  location?: string;
+  travelers?: number;
+  totalCost?: number;
+  currency?: string;
+}
+
+// Send import confirmation email with trip and booking details
 export async function sendImportConfirmation(
   toEmail: string, 
   tripsCreated: number, 
   bookingsCreated: number,
-  duplicatesSkipped: number = 0
+  duplicatesSkipped: number = 0,
+  tripName?: string,
+  bookingDetails?: BookingDetail[]
 ): Promise<boolean> {
   const { client, fromEmail } = await getUncachableResendClient();
+  
+  // Format booking details into HTML
+  const formatBookingCard = (booking: BookingDetail) => {
+    const typeEmoji: Record<string, string> = {
+      flight: '✈️',
+      hotel: '🏨',
+      car: '🚗',
+      train: '🚆',
+      activity: '🎯'
+    };
+    const emoji = typeEmoji[booking.type] || '📋';
+    
+    const costDisplay = booking.totalCost && booking.currency 
+      ? `<span style="color: #059669; font-weight: 600;">${booking.currency} ${booking.totalCost.toLocaleString()}</span>`
+      : '';
+    
+    return `
+      <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <p style="margin: 0 0 4px 0; font-weight: 600; color: #1e293b;">${emoji} ${booking.title}</p>
+            <p style="margin: 0; font-size: 13px; color: #64748b;">
+              ${booking.startDate}${booking.endDate && booking.endDate !== booking.startDate ? ` - ${booking.endDate}` : ''}
+              ${booking.location ? ` • ${booking.location}` : ''}
+            </p>
+            <p style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">
+              Confirmation: <strong>${booking.confirmationNumber}</strong>
+              ${booking.travelers ? ` • ${booking.travelers} traveler${booking.travelers > 1 ? 's' : ''}` : ''}
+            </p>
+          </div>
+          ${costDisplay ? `<div style="text-align: right;">${costDisplay}</div>` : ''}
+        </div>
+      </div>
+    `;
+  };
+  
+  const bookingsHtml = bookingDetails && bookingDetails.length > 0
+    ? `
+      <div style="margin: 24px 0;">
+        <p style="margin: 0 0 12px 0; font-weight: 600; color: #1e293b;">Bookings Added:</p>
+        ${bookingDetails.map(formatBookingCard).join('')}
+      </div>
+    `
+    : '';
+  
+  const tripNameHtml = tripName 
+    ? `<p style="font-size: 18px; color: #0EA5E9; font-weight: 600; margin: 0 0 8px 0;">📍 ${tripName}</p>`
+    : '';
   
   const html = `
     <!DOCTYPE html>
     <html>
     <head>
       <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
         .header { background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: white; padding: 30px 20px; text-align: center; }
         .content { padding: 30px 20px; max-width: 600px; margin: 0 auto; }
         .summary { background: #F0F9FF; padding: 20px; border-radius: 8px; margin: 20px 0; }
@@ -273,14 +336,18 @@ export async function sendImportConfirmation(
     </head>
     <body>
       <div class="header">
-        <h1>🎉 Import Successful!</h1>
+        <h1>🎉 Booking Imported!</h1>
       </div>
       <div class="content">
-        <p>Your TripIt data has been successfully imported to Tripzi.</p>
+        ${tripNameHtml}
+        <p>Your booking has been successfully added to Tripzi.</p>
+        
+        ${bookingsHtml}
+        
         <div class="summary">
           <p style="margin: 0 0 10px 0;"><strong>Import Summary:</strong></p>
           <ul style="margin: 0;">
-            <li>${tripsCreated} trip${tripsCreated !== 1 ? 's' : ''} created</li>
+            ${tripName ? `<li>Added to trip: <strong>${tripName}</strong></li>` : `<li>${tripsCreated} trip${tripsCreated !== 1 ? 's' : ''} created</li>`}
             <li>${bookingsCreated} booking${bookingsCreated !== 1 ? 's' : ''} added</li>
             ${duplicatesSkipped > 0 ? `<li>${duplicatesSkipped} duplicate${duplicatesSkipped !== 1 ? 's' : ''} skipped</li>` : ''}
           </ul>
@@ -295,10 +362,14 @@ export async function sendImportConfirmation(
   `;
 
   try {
+    const subjectLine = tripName 
+      ? `✅ Booking Added to ${tripName} - Tripzi`
+      : '✅ Booking Import Complete - Tripzi';
+    
     const { data, error } = await client.emails.send({
       from: `${RACHEL_NAME} <${fromEmail}>`,
       to: toEmail,
-      subject: '✅ TripIt Import Complete - Tripzi',
+      subject: subjectLine,
       html,
       replyTo: fromEmail
     });

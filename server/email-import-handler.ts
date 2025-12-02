@@ -2,9 +2,9 @@ import { Request, Response } from 'express';
 import { tripItImportService } from './tripit-import-service';
 import { IncomingForm } from 'formidable';
 import { db } from './db';
-import { users, travelBookings } from '../shared/schema';
+import { users, travelBookings, trips } from '../shared/schema';
 import { eq, and } from 'drizzle-orm';
-import { sendImportConfirmation } from './resend-email-service';
+import { sendImportConfirmation, BookingDetail } from './resend-email-service';
 import { AIEmailParser } from './ai-email-parser';
 import { autoAssignBookingToTrip } from './auto-assignment';
 import { storage } from './storage';
@@ -238,6 +238,9 @@ export async function handleEmailImportFromGmail(
         
         // Convert AI-parsed bookings to database format and insert
         let totalInserted = 0;
+        let assignedTripId: number | null = null;
+        let assignedTripName: string | null = null;
+        const insertedBookingDetails: BookingDetail[] = [];
         
         for (const aiBooking of aiBookings) {
           const dbBookings = AIEmailParser.convertToDBFormat(aiBooking, userId);
@@ -264,9 +267,36 @@ export async function handleEmailImportFromGmail(
               // Auto-assign to trip BEFORE inserting (function mutates dbBooking.tripId)
               await autoAssignBookingToTrip(userId, dbBooking, storage);
               
+              // Track the assigned trip for the confirmation email
+              if (dbBooking.tripId && !assignedTripId) {
+                assignedTripId = dbBooking.tripId;
+                // Fetch trip name
+                const tripResult = await db.select({ name: trips.name })
+                  .from(trips)
+                  .where(eq(trips.id, dbBooking.tripId))
+                  .limit(1);
+                if (tripResult.length > 0) {
+                  assignedTripName = tripResult[0].name;
+                }
+              }
+              
               // Insert the booking (with tripId if auto-assigned)
               const [insertedBooking] = await db.insert(travelBookings).values(dbBooking).returning();
               totalInserted++;
+              
+              // Build booking detail for confirmation email
+              const details = insertedBooking.details as any;
+              insertedBookingDetails.push({
+                type: insertedBooking.type as BookingDetail['type'],
+                title: insertedBooking.title,
+                confirmationNumber: insertedBooking.confirmationNumber || 'N/A',
+                startDate: insertedBooking.startDate || '',
+                endDate: insertedBooking.endDate || undefined,
+                location: insertedBooking.location || undefined,
+                travelers: details?.travelers?.length || undefined,
+                totalCost: aiBooking.totalCost || details?.totalCost || undefined,
+                currency: aiBooking.currency || details?.currency || undefined,
+              });
               
               console.log(`✅ Inserted ${dbBooking.type} booking: ${dbBooking.confirmationNumber}`);
               
@@ -288,13 +318,15 @@ export async function handleEmailImportFromGmail(
         
         console.log(`✅ Successfully imported ${totalInserted} bookings from AI-parsed email`);
         
-        // Send confirmation email to USER (not booking sender)
+        // Send confirmation email to USER with trip and booking details
         if (totalInserted > 0 && userEmail) {
           await sendImportConfirmation(
-            userEmail, // FIX: Send to user's email, not booking sender's email
+            userEmail,
             aiBookings.length, // trips created
             totalInserted, // bookings created
-            0 // duplicates skipped
+            0, // duplicates skipped
+            assignedTripName || undefined, // trip name if assigned
+            insertedBookingDetails // booking details
           ).catch(err => console.error('Failed to send confirmation email:', err));
           console.log(`📧 Confirmation email sent to ${userEmail}`);
         }

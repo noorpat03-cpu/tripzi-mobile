@@ -267,8 +267,11 @@ export class AIEmailParser {
       // Check for flight number patterns (XX123, XXX1234)
       const hasFlightNumber = /\b[A-Z]{2,3}\s*\d{1,4}\b/.test(section);
       
-      // Check for price/currency patterns
-      const hasPrice = /\$\s*[\d,]+\.?\d*|\bUSD\s*[\d,]+|€\s*[\d,]+|\bEUR\s*[\d,]+|£\s*[\d,]+|\bGBP\s*[\d,]+/i.test(section);
+      // Check for price/currency patterns - ENHANCED for cost extraction
+      const hasPrice = /\$\s*[\d,]+\.?\d*|\bUSD\s*[\d,]+|€\s*[\d,]+|\bEUR\s*[\d,]+|£\s*[\d,]+|\bGBP\s*[\d,]+|\bAED\s*[\d,]+/i.test(section);
+      
+      // Check for cost/payment keywords specifically
+      const hasCostKeyword = /\b(total|cost|price|amount|payment|paid|charge|fare|rate|subtotal|tax|fee|grand total)\b/i.test(section);
       
       // Score the section
       let score = 0;
@@ -278,7 +281,8 @@ export class AIEmailParser {
       if (hasAirportCode) score += 3;
       if (hasConfirmationNumber) score += 4;
       if (hasFlightNumber) score += 4;
-      if (hasPrice) score += 1;
+      if (hasPrice) score += 4; // INCREASED: Price info is important
+      if (hasCostKeyword) score += 3; // NEW: Cost keywords boost relevance
       
       // Include section if score is high enough
       if (score >= 2) {
