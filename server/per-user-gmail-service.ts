@@ -250,13 +250,30 @@ export class PerUserGmailService {
       let emailBody = this.extractEmailBody(message.payload);
 
       // Parameters: message, fromEmail, subject, emailBody, connectedGmailEmail
-      await handleEmailImportFromGmail(
+      const result = await handleEmailImportFromGmail(
         message,            // Full Gmail message object (for attachments)
         fromEmail,          // Sender's email
         subject,            // Email subject
         emailBody,          // Parsed email body text
         connectedGmailEmail // User's connected Gmail for lookup
       );
+      
+      // Mark email as read if bookings were created
+      if (result.bookingsCreated > 0) {
+        try {
+          await gmail.users.messages.modify({
+            userId: 'me',
+            id: messageId,
+            requestBody: {
+              removeLabelIds: ['UNREAD'],
+            },
+          });
+          console.log(`✅ [Per-User Gmail] Marked email as read: ${subject}`);
+        } catch (markReadError) {
+          console.error(`⚠️ [Per-User Gmail] Failed to mark email as read:`, markReadError);
+          // Don't throw - marking as read is not critical
+        }
+      }
     } catch (error) {
       console.error(`❌ [Per-User Gmail] Error processing message ${messageId}:`, error);
       throw error;

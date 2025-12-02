@@ -136,6 +136,7 @@ function extractEmailAddress(fromField: string): string {
 /**
  * Handle email import from Gmail API message format
  * @param connectedGmailEmail - The authenticated Gmail email (from users.getProfile)
+ * @returns Number of bookings created (used to determine if email should be marked as read)
  */
 export async function handleEmailImportFromGmail(
   message: any,
@@ -143,7 +144,7 @@ export async function handleEmailImportFromGmail(
   subject: string,
   emailBody: string | null = null,
   connectedGmailEmail?: string
-): Promise<void> {
+): Promise<{ bookingsCreated: number }> {
   try {
     console.log('📧 Processing Gmail API message');
     console.log('From:', fromEmail);
@@ -158,7 +159,7 @@ export async function handleEmailImportFromGmail(
       // Pass Gmail message ID to prevent duplicate processing
       const gmailMessageId = message?.id || undefined;
       await uptimeRobotHandler.handleAlert(uptimeAlert, gmailMessageId);
-      return; // Don't process as travel booking
+      return { bookingsCreated: 0 }; // Don't process as travel booking
     }
 
     // Find the user who connected their Gmail account
@@ -179,7 +180,7 @@ export async function handleEmailImportFromGmail(
     
     if (!user) {
       console.log(`⚠️ No user found with connected Gmail: ${connectedGmailEmail}`);
-      return;
+      return { bookingsCreated: 0 };
     }
 
     const userId = user.id;
@@ -231,7 +232,7 @@ export async function handleEmailImportFromGmail(
         
         if (aiBookings.length === 0) {
           console.log('⚠️ AI could not extract any bookings from email');
-          return;
+          return { bookingsCreated: 0 };
         }
         
         console.log(`✅ AI extracted ${aiBookings.length} booking(s)`);
@@ -333,14 +334,19 @@ export async function handleEmailImportFromGmail(
           console.log(`📧 Confirmation email sent to ${userEmail}`);
         }
         
+        return { bookingsCreated: totalInserted };
+        
       } catch (aiError) {
         console.error('❌ AI parsing failed:', aiError);
         console.log('⚠️ Could not parse email - please attach .ics or .txt file');
+        return { bookingsCreated: 0 };
       }
       
     } else {
       console.log('⚠️ No .ics/.txt attachments or parseable email body found');
     }
+    
+    return { bookingsCreated: 0 };
   } catch (error) {
     console.error('Error handling Gmail import:', error);
     throw error;
