@@ -48,7 +48,9 @@ interface ExpenseWithRelations extends Expense {
 }
 
 interface EnhancedHotelCardProps {
-  bookingId: number;
+  bookingId?: number;
+  booking?: any;
+  showActions?: boolean;
 }
 
 // Helper function to get currency symbol
@@ -80,7 +82,10 @@ function getCurrencySymbol(booking: any): string {
   return '$';
 }
 
-export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
+export function EnhancedHotelCard({ bookingId, booking: bookingProp, showActions = true }: EnhancedHotelCardProps) {
+  // Derive effective booking ID from props - supports both `bookingId` and `booking.id`
+  const effectiveBookingId = bookingId ?? bookingProp?.id;
+  
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedConfirmation, setEditedConfirmation] = useState("");
@@ -111,9 +116,14 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
   
   const { toast } = useToast();
 
-  const { data: booking } = useQuery<any>({
-    queryKey: [`/api/travel-bookings/${bookingId}`],
+  // Fetch booking data only if not passed as prop
+  const { data: fetchedBooking } = useQuery<any>({
+    queryKey: [`/api/travel-bookings/${effectiveBookingId}`],
+    enabled: !!effectiveBookingId && !bookingProp,
   });
+  
+  // Use prop booking if provided, otherwise use fetched booking
+  const booking = bookingProp || fetchedBooking;
 
   // Query expense categories (needed for auto-expense creation)
   const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
@@ -122,8 +132,8 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
 
   // Query booking expenses to check for existing cost expense
   const { data: bookingExpenses = [] } = useQuery<Expense[]>({
-    queryKey: ['/api/expenses', { bookingId }],
-    enabled: !!bookingId,
+    queryKey: ['/api/expenses', { bookingId: effectiveBookingId }],
+    enabled: !!effectiveBookingId,
   });
 
   // Create expense mutation
@@ -148,10 +158,10 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
-      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, { confirmationNumber });
+      return await apiRequest('PUT', `/api/travel-bookings/${effectiveBookingId}`, { confirmationNumber });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -172,11 +182,11 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
   
   const updateBookingMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, data);
+      return await apiRequest('PUT', `/api/travel-bookings/${effectiveBookingId}`, data);
     },
     onSuccess: async (updatedBooking, data) => {
       // Invalidate queries
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -194,12 +204,12 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
           } else {
             // Fetch fresh booking expenses to avoid duplicates
             const freshBookingExpenses = await queryClient.fetchQuery<Expense[]>({
-              queryKey: ['/api/expenses', { bookingId }],
+              queryKey: ['/api/expenses', { bookingId: effectiveBookingId }],
             });
             
             // Check if a booking_cost expense already exists for this booking
             const existingExpense = freshBookingExpenses.find(
-              e => e.source === 'booking_cost' && e.bookingId === bookingId
+              e => e.source === 'booking_cost' && e.bookingId === effectiveBookingId
             );
             
             const expenseData = {
@@ -210,7 +220,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
               categoryId: hotelCategory.id,
               expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
               source: 'booking_cost' as const,
-              bookingId: bookingId,
+              bookingId: effectiveBookingId,
               tripId: booking?.tripId || null,
               journeyId: booking?.journeyId || null,
             };
@@ -224,7 +234,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
             }
             
             // Invalidate expense queries
-            queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
+            queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId: effectiveBookingId }] });
             queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
           }
         } catch (error) {
@@ -249,10 +259,10 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
 
   const deleteBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
+      return await apiRequest('DELETE', `/api/travel-bookings/${effectiveBookingId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -276,10 +286,10 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
 
   const decoupleBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
+      return await apiRequest('PATCH', `/api/travel-bookings/${effectiveBookingId}/trip`, { tripId: null });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }

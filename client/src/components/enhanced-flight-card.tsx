@@ -840,8 +840,12 @@ export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActi
   const arrivalAirport = details.arrival?.airport || details.arrivalAirport || details.toAirport || booking.arrivalAirport || '';
   const departureCity = details.departure?.city || ''; // AI-extracted city name
   const arrivalCity = details.arrival?.city || ''; // AI-extracted city name
-  const departureTime = booking.startTime || details.departure?.time || details.departureTime || booking.departureTime || '';
-  const arrivalTime = details.arrival?.time || details.arrivalTime || booking.arrivalTime || '';
+  
+  // Get raw times and format them to AM/PM
+  const rawDepartureTime = booking.startTime || details.departure?.time || details.departureTime || booking.departureTime || '';
+  const rawArrivalTime = details.arrival?.time || details.arrivalTime || booking.arrivalTime || '';
+  const departureTime = formatFlightTime(rawDepartureTime);
+  const arrivalTime = formatFlightTime(rawArrivalTime);
   const airline = details.airline || booking.airline || '';
   const flightNumber = details.flightNumber || booking.flightNumber || '';
   const airlineIata = details.airlineIata || '';
