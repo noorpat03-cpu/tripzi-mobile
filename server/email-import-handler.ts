@@ -284,22 +284,46 @@ export async function handleEmailImportFromGmail(
             console.log(`🔍 [Processing] ${dbBooking.type}: "${dbBooking.title}" (${dbBooking.confirmationNumber}) on ${dbBooking.startDate}`);
             
             try {
-              // Check for duplicates using confirmation number, start date, AND title
-              // Title is important for multi-leg flights which share confirmation but have different routes
-              const existingBooking = await db.select()
+              // ROBUST DUPLICATE DETECTION
+              // For flights: Check by confirmation, date, and flight number (to distinguish multi-leg flights)
+              // For other booking types: Check by confirmation and date
+              const existingBookings = await db.select()
                 .from(travelBookings)
                 .where(
                   and(
                     eq(travelBookings.confirmationNumber, dbBooking.confirmationNumber),
                     eq(travelBookings.startDate, dbBooking.startDate),
-                    eq(travelBookings.title, dbBooking.title),
                     eq(travelBookings.userId, userId)
                   )
-                )
-                .limit(1);
+                );
               
-              if (existingBooking.length > 0) {
-                console.log(`⚠️ Duplicate booking skipped: ${dbBooking.confirmationNumber} - ${dbBooking.title} on ${dbBooking.startDate}`);
+              // For flights, check if any existing booking has the same flight number
+              // This handles slight title variations like "MS81" vs "MS 81"
+              let isDuplicate = false;
+              if (dbBooking.type === 'flight') {
+                const newFlightNumber = (dbBooking.details as any)?.flightNumber || 
+                  dbBooking.title?.match(/\b([A-Z]{2}\s?\d+)\b/)?.[1]?.replace(/\s/g, '') || '';
+                
+                for (const existing of existingBookings) {
+                  const existingFlightNumber = (existing.details as any)?.flightNumber || 
+                    existing.title?.match(/\b([A-Z]{2}\s?\d+)\b/)?.[1]?.replace(/\s/g, '') || '';
+                  
+                  if (newFlightNumber && existingFlightNumber && 
+                      newFlightNumber.replace(/\s/g, '') === existingFlightNumber.replace(/\s/g, '')) {
+                    isDuplicate = true;
+                    console.log(`⚠️ Duplicate flight skipped: ${dbBooking.confirmationNumber} - ${newFlightNumber} on ${dbBooking.startDate} (existing: ${existing.id})`);
+                    break;
+                  }
+                }
+              } else {
+                // For non-flights, any match on confirmation + date is a duplicate
+                if (existingBookings.length > 0) {
+                  isDuplicate = true;
+                  console.log(`⚠️ Duplicate booking skipped: ${dbBooking.confirmationNumber} - ${dbBooking.title} on ${dbBooking.startDate}`);
+                }
+              }
+              
+              if (isDuplicate) {
                 continue;
               }
               console.log(`✅ [New Booking] Will insert: ${dbBooking.title}`);
