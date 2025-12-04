@@ -68,11 +68,16 @@ interface ExpenseWithRelations extends Expense {
 }
 
 interface EnhancedFlightCardProps {
-  bookingId: number;
+  bookingId?: number;
+  booking?: any; // Support passing booking object directly
+  showActions?: boolean;
 }
 
-export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
+export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActions = true }: EnhancedFlightCardProps) {
   const { toast } = useToast();
+  
+  // Support both bookingId and booking props - derive bookingId from booking if not provided
+  const effectiveBookingId = bookingId ?? passedBooking?.id;
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedConfirmation, setEditedConfirmation] = useState("");
@@ -124,17 +129,24 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   // CRITICAL FIX: Force invalidate and refetch when component mounts to ensure fresh data
   useEffect(() => {
-    queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
-    queryClient.invalidateQueries({ queryKey: ['/api/flights/tracking/status'] });
-    queryClient.refetchQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
-  }, [bookingId]);
+    if (effectiveBookingId) {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/flights/tracking/status'] });
+      queryClient.refetchQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
+    }
+  }, [effectiveBookingId]);
 
-  const { data: booking, error, refetch } = useQuery<any>({
-    queryKey: [`/api/travel-bookings/${bookingId}`],
+  // Use passedBooking if available, otherwise fetch by ID
+  const { data: fetchedBooking, error, refetch } = useQuery<any>({
+    queryKey: [`/api/travel-bookings/${effectiveBookingId || 'disabled'}`],
     retry: false, // Don't retry on 404
     refetchOnMount: 'stale',
     staleTime: 0, // Always treat as stale
+    enabled: !passedBooking && !!effectiveBookingId, // Only fetch if booking not passed directly and ID is valid
   });
+  
+  // Use passed booking or fetched booking
+  const booking = passedBooking || fetchedBooking;
 
   // Query flight tracking status - always fetch fresh data to avoid stale/corrupted cache
   const { data: trackingData } = useQuery<any>({
@@ -157,8 +169,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   // Query booking expenses to check for existing cost expense
   const { data: bookingExpenses = [] } = useQuery<Expense[]>({
-    queryKey: ['/api/expenses', { bookingId }],
-    enabled: !!bookingId,
+    queryKey: ['/api/expenses', { bookingId: effectiveBookingId }],
+    enabled: !!effectiveBookingId,
   });
 
   // Create expense mutation
@@ -183,10 +195,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
-      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, { confirmationNumber });
+      return await apiRequest('PUT', `/api/travel-bookings/${effectiveBookingId}`, { confirmationNumber });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -197,10 +209,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   // Check-in status mutation (TripIt-style feature)
   const updateCheckInStatusMutation = useMutation({
     mutationFn: async (status: 'available' | 'checked_in' | null) => {
-      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/check-in`, { status });
+      return await apiRequest('PATCH', `/api/travel-bookings/${effectiveBookingId}/check-in`, { status });
     },
     onSuccess: (_, newStatus) => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -241,11 +253,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           currency: data.currency,
         },
       };
-      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, payload);
+      return await apiRequest('PUT', `/api/travel-bookings/${effectiveBookingId}`, payload);
     },
     onSuccess: async (updatedBooking, data) => {
       // Invalidate queries
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -263,12 +275,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           } else {
             // Fetch fresh booking expenses to avoid duplicates
             const freshBookingExpenses = await queryClient.fetchQuery<Expense[]>({
-              queryKey: ['/api/expenses', { bookingId }],
+              queryKey: ['/api/expenses', { bookingId: effectiveBookingId }],
             });
             
             // Check if a booking_cost expense already exists for this booking
             const existingExpense = freshBookingExpenses.find(
-              e => e.source === 'booking_cost' && e.bookingId === bookingId
+              e => e.source === 'booking_cost' && e.bookingId === effectiveBookingId
             );
             
             const expenseData = {
@@ -279,7 +291,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               categoryId: flightCategory.id,
               expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
               source: 'booking_cost' as const,
-              bookingId: bookingId,
+              bookingId: effectiveBookingId,
               tripId: booking?.tripId || null,
               journeyId: booking?.journeyId || null,
             };
@@ -293,7 +305,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             }
             
             // Invalidate expense queries
-            queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
+            queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId: effectiveBookingId }] });
             queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
           }
         } catch (error) {
@@ -308,10 +320,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const deleteBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
+      return await apiRequest('DELETE', `/api/travel-bookings/${effectiveBookingId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -335,10 +347,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const decoupleBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
+      return await apiRequest('PATCH', `/api/travel-bookings/${effectiveBookingId}/trip`, { tripId: null });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -362,10 +374,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const assignToTripMutation = useMutation({
     mutationFn: async (tripId: number) => {
-      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId });
+      return await apiRequest('PATCH', `/api/travel-bookings/${effectiveBookingId}/trip`, { tripId });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
       queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
       queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
@@ -400,7 +412,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   });
 
   // Real-time timer for in-flight progress tracking (MUST be before any conditional returns)
-  const flightTracking = trackingData?.flights?.find((t: any) => t.bookingId === bookingId);
+  const flightTracking = trackingData?.flights?.find((t: any) => t.bookingId === effectiveBookingId);
   
   // Smart in-flight detection: Check if flight has departed but not landed yet
   // Support multiple status formats: 'in_air', 'departed' (internal), 'EnRoute' (AeroDataBox)
@@ -1071,8 +1083,13 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     'Cancelled': "bg-red-500 text-white",
   };
 
+  // Guard: if no valid booking, don't render
+  if (!effectiveBookingId || !booking) {
+    return null;
+  }
+
   return (
-    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-flight-${bookingId}`}>
+    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-flight-${effectiveBookingId}`}>
       {/* Airline Brand Bar */}
       <div className={`h-1.5 bg-gradient-to-r ${gradientClass}`} />
       
