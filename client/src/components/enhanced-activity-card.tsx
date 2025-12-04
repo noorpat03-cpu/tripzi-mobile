@@ -48,10 +48,13 @@ interface ExpenseWithRelations extends Expense {
 }
 
 interface EnhancedActivityCardProps {
-  bookingId: number;
+  bookingId?: number;
+  booking?: any;
+  showActions?: boolean;
 }
 
-export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
+export function EnhancedActivityCard({ bookingId, booking: passedBooking, showActions = true }: EnhancedActivityCardProps) {
+  const effectiveBookingId = bookingId ?? passedBooking?.id;
   const [isExpanded, setIsExpanded] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -75,8 +78,18 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
   
   const { toast } = useToast();
 
-  const { data: booking } = useQuery<any>({
-    queryKey: [`/api/travel-bookings/${bookingId}`],
+  // Use passedBooking if available, otherwise fetch by ID
+  const { data: fetchedBooking } = useQuery<any>({
+    queryKey: [`/api/travel-bookings/${effectiveBookingId}`],
+    enabled: !passedBooking && !!effectiveBookingId,
+  });
+
+  // Use passed booking or fetched booking
+  const booking = passedBooking || fetchedBooking;
+
+  // Query expense categories (needed for expense creation)
+  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
+    queryKey: ['/api/expense-categories'],
   });
 
   // Create expense mutation
@@ -101,10 +114,10 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
 
   const updateBookingMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, data);
+      return await apiRequest('PUT', `/api/travel-bookings/${effectiveBookingId}`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -128,10 +141,10 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
 
   const deleteBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
+      return await apiRequest('DELETE', `/api/travel-bookings/${effectiveBookingId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -155,10 +168,10 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
 
   const decoupleBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
+      return await apiRequest('PATCH', `/api/travel-bookings/${effectiveBookingId}/trip`, { tripId: null });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
@@ -218,7 +231,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
   };
 
   return (
-    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-${booking.type}-${bookingId}`}>
+    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-${booking.type}-${effectiveBookingId}`}>
       {/* Type Brand Bar */}
       <div className={`h-1.5 bg-gradient-to-r ${typeInfo.gradient}`} />
       
@@ -348,7 +361,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
               setShowEditDialog(true);
             }}
             className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
-            data-testid={`button-edit-${booking.type}-${bookingId}`}
+            data-testid={`button-edit-${booking.type}-${effectiveBookingId}`}
           >
             <Pencil className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
@@ -358,7 +371,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
               size="sm"
               onClick={() => setShowDecoupleDialog(true)}
               className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
-              data-testid={`button-decouple-${booking.type}-${bookingId}`}
+              data-testid={`button-decouple-${booking.type}-${effectiveBookingId}`}
               title="Remove from this trip"
             >
               <X className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -369,7 +382,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
             size="sm"
             onClick={() => setShowDeleteDialog(true)}
             className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-700 text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900"
-            data-testid={`button-delete-${booking.type}-${bookingId}`}
+            data-testid={`button-delete-${booking.type}-${effectiveBookingId}`}
           >
             <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
@@ -615,7 +628,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
                   categoryId: activityCategory.id,
                   expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
                   source: 'manual',
-                  bookingId: bookingId,
+                  bookingId: effectiveBookingId,
                   tripId: booking?.tripId || null,
                   journeyId: booking?.journeyId || null,
                 });

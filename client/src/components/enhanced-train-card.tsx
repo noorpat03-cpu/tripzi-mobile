@@ -56,11 +56,16 @@ interface ExpenseWithRelations extends Expense {
 }
 
 interface EnhancedTrainCardProps {
-  bookingId: number;
+  bookingId?: number;
+  booking?: any;
+  showActions?: boolean;
 }
 
-export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
+export function EnhancedTrainCard({ bookingId, booking: passedBooking, showActions = true }: EnhancedTrainCardProps) {
   const { toast } = useToast();
+  
+  const effectiveBookingId = bookingId ?? passedBooking?.id;
+  
   const [isExpanded, setIsExpanded] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -87,9 +92,16 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
     description: "",
   });
 
-  const { data: booking, error } = useQuery<any>({
-    queryKey: [`/api/travel-bookings/${bookingId}`],
+  const { data: fetchedBooking, error } = useQuery<any>({
+    queryKey: [`/api/travel-bookings/${effectiveBookingId}`],
     retry: false,
+    enabled: !passedBooking && !!effectiveBookingId,
+  });
+  
+  const booking = passedBooking || fetchedBooking;
+
+  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
+    queryKey: ['/api/expense-categories'],
   });
 
   // Create expense mutation
@@ -134,10 +146,10 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
           passengers: data.passengers,
         },
       };
-      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, payload);
+      return await apiRequest('PUT', `/api/travel-bookings/${effectiveBookingId}`, payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${effectiveBookingId}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
       queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
       queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
@@ -148,7 +160,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
+      return await apiRequest('DELETE', `/api/travel-bookings/${effectiveBookingId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
@@ -161,7 +173,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
 
   const decoupleMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
+      return await apiRequest('PATCH', `/api/travel-bookings/${effectiveBookingId}/trip`, { tripId: null });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
@@ -707,7 +719,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
                   categoryId: transportationCategory.id,
                   expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
                   source: 'manual',
-                  bookingId: bookingId,
+                  bookingId: effectiveBookingId,
                   tripId: booking?.tripId || null,
                   journeyId: booking?.journeyId || null,
                 });
