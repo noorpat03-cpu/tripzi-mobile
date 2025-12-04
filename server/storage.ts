@@ -1373,6 +1373,10 @@ export class DatabaseStorage implements IStorage {
       .set({ tripId: null })
       .where(eq(travelBookings.tripId, id));
     
+    // Delete any flight tracking records associated with this trip
+    const { flightTracking } = await import("@shared/schema");
+    await db.delete(flightTracking).where(eq(flightTracking.tripId, id));
+    
     // Then delete the trip
     const result = await db.delete(trips).where(eq(trips.id, id));
     return (result.rowCount ?? 0) > 0;
