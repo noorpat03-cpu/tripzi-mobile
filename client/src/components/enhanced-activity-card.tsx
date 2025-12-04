@@ -80,7 +80,7 @@ export function EnhancedActivityCard({ bookingId, booking: passedBooking, showAc
 
   // Use passedBooking if available, otherwise fetch by ID
   const { data: fetchedBooking } = useQuery<any>({
-    queryKey: [`/api/travel-bookings/${effectiveBookingId}`],
+    queryKey: [`/api/travel-bookings/${effectiveBookingId || 'disabled'}`],
     enabled: !passedBooking && !!effectiveBookingId,
   });
 

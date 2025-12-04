@@ -93,7 +93,7 @@ export function EnhancedTrainCard({ bookingId, booking: passedBooking, showActio
   });
 
   const { data: fetchedBooking, error } = useQuery<any>({
-    queryKey: [`/api/travel-bookings/${effectiveBookingId}`],
+    queryKey: [`/api/travel-bookings/${effectiveBookingId || 'disabled'}`],
     retry: false,
     enabled: !passedBooking && !!effectiveBookingId,
   });
