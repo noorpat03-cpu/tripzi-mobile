@@ -703,11 +703,16 @@ export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActi
 
   // Extract local time from timezone-aware datetime string (e.g., "2025-12-23 06:15+02:00" → "6:15 AM")
   const formatFlightTime = (timeString: string): string => {
-    if (!timeString) return 'N/A';
+    if (!timeString) return '';
     
-    // Extract time portion (HH:MM) from formats like "2025-12-23 06:15+02:00" or "06:15+02:00"
-    const timeMatch = timeString.match(/(\d{2}):(\d{2})/);
-    if (!timeMatch) return 'N/A';
+    // If already in AM/PM format, return as-is
+    if (/\d{1,2}:\d{2}\s*(AM|PM|am|pm)/i.test(timeString)) {
+      return timeString;
+    }
+    
+    // Extract time portion (H:MM or HH:MM) from formats like "2025-12-23 06:15+02:00" or "6:15"
+    const timeMatch = timeString.match(/(\d{1,2}):(\d{2})/);
+    if (!timeMatch) return timeString; // Return original if no match
     
     const [, hours, minutes] = timeMatch;
     const hour = parseInt(hours);
