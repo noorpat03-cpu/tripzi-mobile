@@ -84,7 +84,7 @@ function MainTabs() {
       <Tab.Screen 
         name="Home" 
         component={HomeScreen}
-        options={{ title: 'Purvice' }}
+        options={{ title: 'Tripzi' }}
       />
       <Tab.Screen 
         name="Destinations" 

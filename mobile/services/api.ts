@@ -6,7 +6,7 @@ const AsyncStorage = require('@react-native-async-storage/async-storage').defaul
 const Constants = require('expo-constants').default || require('expo-constants');
 
 // Get base URL from environment with fallback
-const BASE_URL = Constants.expoConfig?.extra?.API_BASE_URL || 'https://purvice.com';
+const BASE_URL = Constants.expoConfig?.extra?.API_BASE_URL || 'https://tripzi.app';
 const ENVIRONMENT = Constants.expoConfig?.extra?.ENVIRONMENT || 'production';
 
 // Console log for debugging in development
@@ -28,7 +28,7 @@ export async function apiRequest(endpoint: string, options: ExtendedRequestInit 
       ...options,
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': `Purvice-Mobile/${Constants.expoConfig?.version || '1.0.0'}`,
+        'User-Agent': `Tripzi-Mobile/${Constants.expoConfig?.version || '1.0.0'}`,
         ...(token && { Authorization: `Bearer ${token}` }),
         ...options.headers,
       },

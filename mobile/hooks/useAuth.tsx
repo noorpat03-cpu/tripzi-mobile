@@ -35,16 +35,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
 
   const discovery = {
-    authorizationEndpoint: 'https://purvice.com/api/login',
-    tokenEndpoint: 'https://purvice.com/api/callback',
+    authorizationEndpoint: 'https://tripzi.app/api/login',
+    tokenEndpoint: 'https://tripzi.app/api/callback',
   };
 
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
-      clientId: 'purvice-mobile-app',
+      clientId: 'tripzi-mobile-app',
       scopes: ['openid', 'email', 'profile'],
       redirectUri: AuthSession.makeRedirectUri({
-        scheme: 'purvice',
+        scheme: 'tripzi',
         path: '/auth'
       }),
     },
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signIn = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      const response = await fetch('https://purvice.com/api/auth/login', {
+      const response = await fetch('https://tripzi.app/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

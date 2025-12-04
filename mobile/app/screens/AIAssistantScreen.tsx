@@ -29,7 +29,7 @@ export default function AIAssistantScreen() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: `Hello ${user?.displayName ? user.displayName.split(' ')[0] : 'there'}! I'm your AI travel companion. I can help you plan trips, find destinations, get recommendations, and answer travel questions. What would you like to explore today?`,
+      text: `Hello ${user?.displayName ? user.displayName.split(' ')[0] : 'there'}! I'm Rachel, your Tripzi AI travel companion. I can help you plan trips, find destinations, get recommendations, and answer travel questions. What would you like to explore today?`,
       isUser: false,
       timestamp: new Date(),
     }

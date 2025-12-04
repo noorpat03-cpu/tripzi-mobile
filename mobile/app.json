@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Purvice - AI Travel Companion",
-    "slug": "purvice-travel",
+    "name": "Tripzi - AI Travel Companion",
+    "slug": "tripzi",
     "version": "1.0.0",
     "description": "Your intelligent AI travel companion for discovering destinations, planning trips, and getting personalized travel recommendations worldwide.",
     "keywords": ["travel", "ai", "destinations", "trip planning", "weather", "restaurants", "tourism"],
@@ -18,19 +18,19 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.purvice.app",
+      "bundleIdentifier": "app.tripzi.mobile",
       "buildNumber": "1",
-      "appStoreUrl": "https://apps.apple.com/app/purvice-ai-travel-companion/id123456789",
+      "appStoreUrl": "https://apps.apple.com/app/tripzi-ai-travel-companion/id123456789",
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Purvice uses your location to provide personalized travel recommendations and local insights.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Purvice uses your location to provide personalized travel recommendations and local insights.",
-        "NSCameraUsageDescription": "Purvice uses camera to capture and share travel memories.",
-        "NSMicrophoneUsageDescription": "Purvice uses microphone for voice conversations with AI travel companion.",
-        "NSSpeechRecognitionUsageDescription": "Purvice uses speech recognition for hands-free travel assistance.",
-        "NSPhotoLibraryUsageDescription": "Purvice accesses your photo library to save and share travel memories."
+        "NSLocationWhenInUseUsageDescription": "Tripzi uses your location to provide personalized travel recommendations and local insights.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Tripzi uses your location to provide personalized travel recommendations and local insights.",
+        "NSCameraUsageDescription": "Tripzi uses camera to capture and share travel memories.",
+        "NSMicrophoneUsageDescription": "Tripzi uses microphone for voice conversations with AI travel companion.",
+        "NSSpeechRecognitionUsageDescription": "Tripzi uses speech recognition for hands-free travel assistance.",
+        "NSPhotoLibraryUsageDescription": "Tripzi accesses your photo library to save and share travel memories."
       }
     },
     "android": {
@@ -38,9 +38,9 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1e40af"
       },
-      "package": "com.purvice.app",
+      "package": "app.tripzi.mobile",
       "versionCode": 1,
-      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.purvice.app",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=app.tripzi.mobile",
       "allowBackup": false,
       "permissions": [
         "ACCESS_FINE_LOCATION",
@@ -60,31 +60,31 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow Purvice to use your location for personalized travel recommendations."
+          "locationAlwaysAndWhenInUsePermission": "Allow Tripzi to use your location for personalized travel recommendations."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Purvice to access camera for capturing travel memories."
+          "cameraPermission": "Allow Tripzi to access camera for capturing travel memories."
         }
       ],
       [
         "expo-av",
         {
-          "microphonePermission": "Allow Purvice to access microphone for voice travel assistance."
+          "microphonePermission": "Allow Tripzi to access microphone for voice travel assistance."
         }
       ]
     ],
-    "scheme": "purvice",
+    "scheme": "tripzi",
     "extra": {
       "router": {
         "origin": false
       },
       "eas": {
-        "projectId": "purvice-travel-app"
+        "projectId": "tripzi-travel-app"
       },
-      "API_BASE_URL": "https://purvice.com",
+      "API_BASE_URL": "https://tripzi.app",
       "ENVIRONMENT": "production"
     }
   }
