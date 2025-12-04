@@ -1261,7 +1261,7 @@ export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActi
                     onClick={() => {
                       // Navigate to expense detail page
                       const expense = bookingExpenses[0];
-                      window.location.href = `/expenses?bookingId=${bookingId}`;
+                      window.location.href = `/expenses?bookingId=${effectiveBookingId}`;
                     }}
                     className="h-6 px-2 text-xs bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"
                     data-testid="button-view-expense"
@@ -2477,7 +2477,7 @@ export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActi
                   categoryId: flightCategory.id,
                   expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
                   source: 'manual',
-                  bookingId: bookingId,
+                  bookingId: effectiveBookingId,
                   tripId: booking?.tripId || null,
                   journeyId: booking?.journeyId || null,
                 });
@@ -2492,11 +2492,11 @@ export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActi
       </Dialog>
 
       {/* Flight Monitoring Modal */}
-      {trackingData?.flights?.some((f: any) => f.bookingId === bookingId) && (
+      {trackingData?.flights?.some((f: any) => f.bookingId === effectiveBookingId) && (
         <FlightMonitoringModal
           open={showMonitoringModal}
           onOpenChange={setShowMonitoringModal}
-          trackingId={trackingData?.flights?.find((f: any) => f.bookingId === bookingId)?.id || null}
+          trackingId={trackingData?.flights?.find((f: any) => f.bookingId === effectiveBookingId)?.id || null}
           flightInfo={{
             airline: airline || '',
             flightNumber: flightNumber || '',
