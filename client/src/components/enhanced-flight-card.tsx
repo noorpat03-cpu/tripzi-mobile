@@ -1281,7 +1281,7 @@ export function EnhancedFlightCard({ bookingId, booking: passedBooking, showActi
                     Add Expense
                   </Button>
                 )}
-                {trackingData?.flights?.some((f: any) => f.bookingId === bookingId) && (
+                {trackingData?.flights?.some((f: any) => f.bookingId === effectiveBookingId) && (
                   <Button
                     variant="ghost"
                     size="sm"
