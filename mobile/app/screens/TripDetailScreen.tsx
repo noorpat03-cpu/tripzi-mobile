@@ -7,15 +7,17 @@ import {
   StyleSheet,
   SafeAreaView,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { format, parseISO, isAfter, isBefore, differenceInMinutes } from 'date-fns';
-import { tripsAPI } from '../../services/api';
+import { tripsAPI, locationAPI } from '../../services/api';
 import { colors, gradients, shadows, borderRadius, spacing, typography } from '../../theme/design-tokens';
 import { triggerHaptic } from '../../theme/useTheme';
+import { useLocation } from '../../hooks/useLocation';
 
 interface Booking {
   id: number;
@@ -32,9 +34,10 @@ interface Booking {
 
 export default function TripDetailScreen() {
   const route = useRoute();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { trip: initialTrip } = route.params as { trip: any };
   const [refreshing, setRefreshing] = useState(false);
+  const { isSharing, activeSessionId } = useLocation();
 
   const { data: trip, refetch } = useQuery(
     ['trip', initialTrip.id],
@@ -46,6 +49,46 @@ export default function TripDetailScreen() {
     ['tripBookings', initialTrip.id],
     () => tripsAPI.getBookings(initialTrip.id)
   );
+
+  // Create location sharing session for this trip
+  const createSessionMutation = useMutation(
+    () => locationAPI.createSession({
+      name: `${trip?.name || trip?.title || 'Trip'} Location Sharing`,
+      tripId: initialTrip.id,
+    }),
+    {
+      onSuccess: (session: any) => {
+        triggerHaptic('success');
+        navigation.navigate('LocationSharing', { sessionId: session.id });
+      },
+      onError: () => {
+        triggerHaptic('error');
+        Alert.alert('Error', 'Failed to create location sharing session');
+      },
+    }
+  );
+
+  const handleLocationSharing = () => {
+    triggerHaptic('medium');
+    
+    if (isSharing && activeSessionId) {
+      // Already sharing - go to existing session
+      navigation.navigate('LocationSharing', { sessionId: activeSessionId });
+    } else {
+      // Create new session
+      Alert.alert(
+        'Share Location',
+        'Start sharing your location with trip participants?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { 
+            text: 'Start Sharing', 
+            onPress: () => createSessionMutation.mutate(),
+          },
+        ]
+      );
+    }
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -366,12 +409,33 @@ export default function TripDetailScreen() {
           <Text style={styles.tripDates}>
             {formatDate(trip?.startDate)} - {formatDate(trip?.endDate)}
           </Text>
-          {trip?.cityName && (
-            <View style={styles.locationBadge}>
-              <Ionicons name="location" size={14} color="white" />
-              <Text style={styles.locationBadgeText}>{trip.cityName}</Text>
-            </View>
-          )}
+          <View style={styles.headerActions}>
+            {trip?.cityName && (
+              <View style={styles.locationBadge}>
+                <Ionicons name="location" size={14} color="white" />
+                <Text style={styles.locationBadgeText}>{trip.cityName}</Text>
+              </View>
+            )}
+            <TouchableOpacity
+              style={[
+                styles.shareLocationButton,
+                isSharing && styles.shareLocationButtonActive,
+              ]}
+              onPress={handleLocationSharing}
+            >
+              <Ionicons 
+                name={isSharing ? 'location' : 'location-outline'} 
+                size={16} 
+                color={isSharing ? colors.success[500] : 'white'} 
+              />
+              <Text style={[
+                styles.shareLocationButtonText,
+                isSharing && styles.shareLocationButtonTextActive,
+              ]}>
+                {isSharing ? 'Sharing' : 'Share Location'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </LinearGradient>
 
         {/* Bookings by Date */}
@@ -512,6 +576,13 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.9)',
     marginBottom: spacing[3],
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing[2],
+    marginTop: spacing[2],
+  },
   locationBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -519,12 +590,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1.5],
     borderRadius: borderRadius.full,
-    alignSelf: 'flex-start',
   },
   locationBadgeText: {
     ...typography.styles.subheadline,
     color: 'white',
     marginLeft: spacing[1],
+  },
+  shareLocationButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1.5],
+    borderRadius: borderRadius.full,
+    gap: spacing[1.5],
+  },
+  shareLocationButtonActive: {
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+  },
+  shareLocationButtonText: {
+    ...typography.styles.caption1,
+    color: 'white',
+    fontWeight: '600',
+  },
+  shareLocationButtonTextActive: {
+    color: colors.success[600],
   },
   bookingsContainer: {
     padding: spacing[5],

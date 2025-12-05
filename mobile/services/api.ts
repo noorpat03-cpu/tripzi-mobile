@@ -93,3 +93,118 @@ export const aiAPI = {
     body: JSON.stringify({ destination, preferences }),
   }),
 };
+
+// Location sharing APIs
+export const locationAPI = {
+  // Get all location sharing sessions for user
+  getSessions: () => apiRequest('/api/location/sessions'),
+  
+  // Get a specific session with all participants
+  getSession: (sessionId: string) => apiRequest(`/api/location/sessions/${sessionId}`),
+  
+  // Get session members with their latest locations
+  getSessionMembers: (sessionId: string) => apiRequest(`/api/location/sessions/${sessionId}/members`),
+  
+  // Create a new location sharing session
+  createSession: (data: {
+    name: string;
+    tripId?: number;
+    expiresAt?: string;
+    invitees?: string[];
+  }) => apiRequest('/api/location/sessions', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  
+  // Join an existing session
+  joinSession: (sessionId: string, inviteCode?: string) => apiRequest(`/api/location/sessions/${sessionId}/join`, {
+    method: 'POST',
+    body: JSON.stringify({ inviteCode }),
+  }),
+  
+  // Leave a session
+  leaveSession: (sessionId: string) => apiRequest(`/api/location/sessions/${sessionId}/leave`, {
+    method: 'POST',
+  }),
+  
+  // Update location for current session
+  updateLocation: (sessionId: string, location: {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+    altitude?: number;
+    speed?: number;
+    heading?: number;
+    timestamp: number;
+    source?: string;
+    batteryLevel?: number;
+  }) => apiRequest('/api/location/update', {
+    method: 'POST',
+    body: JSON.stringify({ sessionId, ...location }),
+  }),
+  
+  // End a session (owner only)
+  endSession: (sessionId: string) => apiRequest(`/api/location/sessions/${sessionId}`, {
+    method: 'DELETE',
+  }),
+  
+  // Get location history for a session
+  getLocationHistory: (sessionId: string, userId?: string) => 
+    apiRequest(`/api/location/sessions/${sessionId}/history${userId ? `?userId=${userId}` : ''}`),
+  
+  // Send "I'm Here" alert
+  sendImHereAlert: (sessionId: string, message?: string) => apiRequest('/api/location/im-here', {
+    method: 'POST',
+    body: JSON.stringify({ sessionId, message }),
+  }),
+  
+  // Get ETA to a destination
+  getETA: (destination: { latitude: number; longitude: number }) => 
+    apiRequest('/api/location/eta', {
+      method: 'POST',
+      body: JSON.stringify(destination),
+    }),
+};
+
+// Push notification APIs
+export const notificationAPI = {
+  // Register device token
+  registerDevice: (token: string, platform: 'ios' | 'android') => 
+    apiRequest('/api/notifications/register', {
+      method: 'POST',
+      body: JSON.stringify({ token, platform }),
+    }),
+  
+  // Unregister device
+  unregisterDevice: (token: string) => apiRequest('/api/notifications/unregister', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  }),
+  
+  // Get notification preferences
+  getPreferences: () => apiRequest('/api/notifications/preferences'),
+  
+  // Update notification preferences
+  updatePreferences: (preferences: {
+    flightAlerts?: boolean;
+    locationAlerts?: boolean;
+    tripReminders?: boolean;
+    marketingEmails?: boolean;
+  }) => apiRequest('/api/notifications/preferences', {
+    method: 'PATCH',
+    body: JSON.stringify(preferences),
+  }),
+};
+
+// Trip bookings API extensions
+export const bookingsAPI = {
+  getTripBookings: (tripId: number) => apiRequest(`/api/trips/${tripId}/bookings`),
+  
+  getBooking: (bookingId: number) => apiRequest(`/api/bookings/${bookingId}`),
+  
+  getFlightStatus: (bookingId: number) => apiRequest(`/api/bookings/${bookingId}/flight-status`),
+};
+
+// Add getById and getBookings to tripsAPI
+tripsAPI.getById = (id: number) => apiRequest(`/api/trips/${id}`);
+tripsAPI.getBookings = (tripId: number) => apiRequest(`/api/trips/${tripId}/bookings`);

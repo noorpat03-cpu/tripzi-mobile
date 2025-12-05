@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, NavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { QueryClient, QueryClientProvider } from 'react-query';
 
@@ -18,10 +18,15 @@ import AuthScreen from './app/screens/AuthScreen';
 import CityDetailScreen from './app/screens/CityDetailScreen';
 import TripDetailScreen from './app/screens/TripDetailScreen';
 import PricingScreen from './app/screens/PricingScreen';
+import LocationSharingScreen from './app/screens/LocationSharingScreen';
 
 // Providers
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { LocationProvider } from './hooks/useLocation';
+import { NotificationProvider, useNotifications } from './hooks/useNotifications';
+
+// Theme
+import { colors } from './theme/design-tokens';
 
 // Keep splash screen visible while loading
 SplashScreen.preventAutoHideAsync();
@@ -35,9 +40,21 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes
       cacheTime: 10 * 60 * 1000, // 10 minutes
+      retry: 2,
+      refetchOnWindowFocus: false,
     },
   },
 });
+
+// Navigation types
+export type RootStackParamList = {
+  MainTabs: undefined;
+  CityDetail: { cityId: number; cityName: string };
+  TripDetail: { trip: any };
+  Pricing: undefined;
+  LocationSharing: { sessionId: string };
+  Auth: undefined;
+};
 
 function MainTabs() {
   return (
@@ -49,10 +66,10 @@ function MainTabs() {
           if (route.name === 'Home') {
             iconName = focused ? 'home' : 'home-outline';
           } else if (route.name === 'Destinations') {
-            iconName = focused ? 'earth' : 'earth-outline';
+            iconName = focused ? 'compass' : 'compass-outline';
           } else if (route.name === 'Trips') {
-            iconName = focused ? 'calendar' : 'calendar-outline';
-          } else if (route.name === 'AI Assistant') {
+            iconName = focused ? 'briefcase' : 'briefcase-outline';
+          } else if (route.name === 'Rachel') {
             iconName = focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline';
           } else if (route.name === 'Profile') {
             iconName = focused ? 'person' : 'person-outline';
@@ -62,23 +79,28 @@ function MainTabs() {
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#1e40af',
-        tabBarInactiveTintColor: 'gray',
+        tabBarActiveTintColor: colors.primary[600],
+        tabBarInactiveTintColor: colors.gray[400],
         tabBarStyle: {
           backgroundColor: 'white',
           borderTopWidth: 1,
-          borderTopColor: '#e5e7eb',
-          paddingBottom: 5,
-          paddingTop: 5,
-          height: 60,
+          borderTopColor: colors.gray[200],
+          paddingBottom: Platform.OS === 'ios' ? 25 : 8,
+          paddingTop: 8,
+          height: Platform.OS === 'ios' ? 85 : 65,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '500',
         },
         headerStyle: {
-          backgroundColor: '#1e40af',
+          backgroundColor: colors.primary[600],
         },
         headerTintColor: 'white',
         headerTitleStyle: {
-          fontWeight: 'bold',
+          fontWeight: '600',
         },
+        headerShadowVisible: false,
       })}
     >
       <Tab.Screen 
@@ -97,9 +119,9 @@ function MainTabs() {
         options={{ title: 'My Trips' }}
       />
       <Tab.Screen 
-        name="AI Assistant" 
+        name="Rachel" 
         component={AIAssistantScreen}
-        options={{ title: 'AI Companion' }}
+        options={{ title: 'Rachel AI' }}
       />
       <Tab.Screen 
         name="Profile" 
@@ -112,6 +134,8 @@ function MainTabs() {
 
 function AppNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { registerForPushNotifications } = useNotifications();
+  const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
 
   useEffect(() => {
     if (!isLoading) {
@@ -119,13 +143,28 @@ function AppNavigator() {
     }
   }, [isLoading]);
 
+  // Register for push notifications when authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      registerForPushNotifications();
+    }
+  }, [isAuthenticated]);
+
   if (isLoading) {
     return <View style={styles.loadingContainer} />;
   }
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
+    <NavigationContainer ref={navigationRef}>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.primary[600] },
+          headerTintColor: 'white',
+          headerTitleStyle: { fontWeight: '600' },
+          headerBackTitleVisible: false,
+          animation: 'slide_from_right',
+        }}
+      >
         {isAuthenticated ? (
           <>
             <Stack.Screen 
@@ -136,28 +175,28 @@ function AppNavigator() {
             <Stack.Screen 
               name="CityDetail" 
               component={CityDetailScreen}
-              options={{ 
-                title: 'City Details',
-                headerStyle: { backgroundColor: '#1e40af' },
-                headerTintColor: 'white'
-              }}
+              options={{ title: 'City Details' }}
             />
             <Stack.Screen 
               name="TripDetail" 
               component={TripDetailScreen}
               options={{ 
                 title: 'Trip Details',
-                headerStyle: { backgroundColor: '#1e40af' },
-                headerTintColor: 'white'
+                headerTransparent: true,
+                headerTintColor: 'white',
               }}
             />
             <Stack.Screen 
               name="Pricing" 
               component={PricingScreen}
+              options={{ title: 'Subscription Plans' }}
+            />
+            <Stack.Screen 
+              name="LocationSharing" 
+              component={LocationSharingScreen}
               options={{ 
-                title: 'Subscription Plans',
-                headerStyle: { backgroundColor: '#1e40af' },
-                headerTintColor: 'white'
+                headerShown: false,
+                presentation: 'fullScreenModal',
               }}
             />
           </>
@@ -177,12 +216,14 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <LocationProvider>
-          <View style={styles.container}>
-            <AppNavigator />
-            <StatusBar style="light" backgroundColor="#1e40af" />
-          </View>
-        </LocationProvider>
+        <NotificationProvider>
+          <LocationProvider>
+            <View style={styles.container}>
+              <AppNavigator />
+              <StatusBar style="light" backgroundColor={colors.primary[600]} />
+            </View>
+          </LocationProvider>
+        </NotificationProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -195,6 +236,6 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#1e40af',
+    backgroundColor: colors.primary[600],
   },
 });
