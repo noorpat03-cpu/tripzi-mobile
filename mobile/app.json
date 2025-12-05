@@ -40,7 +40,6 @@
       },
       "package": "app.tripzi.mobile",
       "versionCode": 1,
-      "playStoreUrl": "https://play.google.com/store/apps/details?id=app.tripzi.mobile",
       "allowBackup": false,
       "permissions": [
         "ACCESS_FINE_LOCATION",
@@ -60,45 +59,10 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
-    "plugins": [
-      "expo-router",
-      [
-        "expo-location",
-        {
-          "locationAlwaysAndWhenInUsePermission": "Tripzi uses your location to continuously share with travel companions during trips.",
-          "isAndroidBackgroundLocationEnabled": true,
-          "isIosBackgroundLocationEnabled": true
-        }
-      ],
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/notification-icon.png",
-          "color": "#3b82f6",
-          "sounds": ["./assets/notification.wav"]
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Tripzi uses camera to capture and share travel memories."
-        }
-      ],
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Tripzi uses microphone for voice conversations with Rachel AI."
-        }
-      ],
-      "expo-task-manager"
-    ],
     "scheme": "tripzi",
     "extra": {
-      "router": {
-        "origin": false
-      },
       "eas": {
-        "projectId": "tripzi-travel-app"
+        "projectId": "1694ff80-ab7f-4332-886d-a27ce5cc137e"
       },
       "API_BASE_URL": "https://tripzi.app",
       "ENVIRONMENT": "production"

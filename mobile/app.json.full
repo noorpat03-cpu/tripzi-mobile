@@ -1,0 +1,103 @@
+{
+  "expo": {
+    "name": "Tripzi - AI Travel Companion",
+    "slug": "tripzi",
+    "version": "1.0.0",
+    "description": "Your intelligent AI travel companion for discovering destinations, planning trips, and getting personalized travel recommendations worldwide.",
+    "keywords": ["travel", "ai", "destinations", "trip planning", "weather", "restaurants", "tourism"],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1e40af"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.tripzi.mobile",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Tripzi uses your location to share with travel companions and provide personalized recommendations.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Tripzi uses your location to continuously share with travel companions during trips, even when the app is in the background.",
+        "UIBackgroundModes": ["location", "fetch", "remote-notification"],
+        "NSCameraUsageDescription": "Tripzi uses camera to capture and share travel memories.",
+        "NSMicrophoneUsageDescription": "Tripzi uses microphone for voice conversations with Rachel AI.",
+        "NSSpeechRecognitionUsageDescription": "Tripzi uses speech recognition for hands-free travel assistance.",
+        "NSPhotoLibraryUsageDescription": "Tripzi accesses your photo library to save and share travel memories."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1e40af"
+      },
+      "package": "app.tripzi.mobile",
+      "versionCode": 1,
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=app.tripzi.mobile",
+      "allowBackup": false,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Tripzi uses your location to continuously share with travel companions during trips.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#3b82f6",
+          "sounds": ["./assets/notification.wav"]
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Tripzi uses camera to capture and share travel memories."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Tripzi uses microphone for voice conversations with Rachel AI."
+        }
+      ],
+      "expo-task-manager"
+    ],
+    "scheme": "tripzi",
+    "extra": {
+      "eas": {
+        "projectId": ""
+      },
+      "API_BASE_URL": "https://tripzi.app",
+      "ENVIRONMENT": "production"
+    }
+  }
+}
