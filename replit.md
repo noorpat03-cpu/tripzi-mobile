@@ -95,3 +95,65 @@ Testing Notes:
 - **Text-to-Speech**: Google Cloud TTS, ElevenLabs
 - **Language Detection**: franc-min library
 - **Airport Database**: mwgg/Airports (GitHub)
+
+## iOS Mobile App (Native)
+
+### Overview
+The Tripzi iOS mobile app is built with React Native + Expo for native iOS capabilities that the PWA cannot provide, particularly true background location tracking, Live Activities, widgets, and Siri integration.
+
+### Tech Stack
+- **Framework**: React Native + Expo SDK 50
+- **Navigation**: React Navigation 6 (bottom tabs + stack)
+- **State Management**: React Query + Context
+- **Styling**: StyleSheet with X-Ray design system tokens
+- **Build/Deploy**: EAS Build for cloud iOS compilation
+
+### Key Files
+- `mobile/app.json` - Expo configuration, bundle ID, permissions
+- `mobile/eas.json` - EAS Build profiles (development, preview, production)
+- `mobile/App.tsx` - Main entry point with navigation structure
+- `mobile/theme/design-tokens.ts` - X-Ray design system (colors, typography, spacing, shadows, motion)
+- `mobile/theme/useTheme.ts` - Theme hook with haptic feedback
+- `mobile/hooks/useAuth.tsx` - Firebase authentication integration
+- `mobile/hooks/useLocation.tsx` - Location tracking hook
+- `mobile/services/api.ts` - API client pointing to tripzi.app
+- `mobile/app/screens/` - All screen components
+
+### Screens
+1. **HomeScreen** - Dashboard with upcoming trips and quick actions
+2. **TripsScreen** - Trip list with upcoming/past tabs
+3. **TripDetailScreen** - Trip details with all booking types (flights, hotels, trains, cars, activities)
+4. **AIAssistantScreen** - Rachel AI chat with voice support
+5. **ProfileScreen** - User profile and settings
+6. **AuthScreen** - Google Sign-In authentication
+7. **DestinationsScreen** - City exploration
+8. **CityDetailScreen** - City details with attractions
+
+### X-Ray Design System
+Premium iOS-native design language with:
+- Glass morphism and translucency
+- Subtle gradients and colored shadows
+- Fluid spring animations
+- Haptic feedback (selection, success, warning)
+- iOS Human Interface Guidelines compliance
+
+### Build Commands
+```bash
+cd mobile
+npm run build:development  # Development build with dev client
+npm run build:preview      # Preview build for internal testing
+npm run build:production   # Production build for App Store
+npm run submit:ios         # Submit to App Store Connect
+```
+
+### Bundle ID
+- **iOS**: `app.tripzi.mobile`
+- **Android**: `app.tripzi.mobile`
+
+### Native Capabilities (vs PWA)
+1. **Background Location**: CoreLocation significant-change monitoring
+2. **Push Notifications**: APNs for reliable delivery
+3. **Live Activities**: Dynamic Island flight tracking
+4. **Widgets**: Home screen trip countdown
+5. **Siri Integration**: Voice shortcuts for trip info
+6. **Offline Support**: Full SQLite offline database
