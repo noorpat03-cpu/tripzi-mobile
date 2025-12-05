@@ -20,7 +20,6 @@
       "supportsTablet": true,
       "bundleIdentifier": "app.tripzi.mobile",
       "buildNumber": "1",
-      "appStoreUrl": "https://apps.apple.com/app/tripzi-ai-travel-companion/id123456789",
       "config": {
         "usesNonExemptEncryption": false
       },
