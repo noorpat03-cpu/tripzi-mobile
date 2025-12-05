@@ -40,7 +40,10 @@
     "production": {
       "ios": {
         "appleId": "noorpat03@gmail.com",
-        "appleTeamId": "J5N2WPSRF5"
+        "appleTeamId": "J5N2WPSRF5",
+        "ascApiKeyId": "YC9U296452",
+        "ascApiKeyIssuerId": "778d26fb-0ae5-49a8-a0c5-b1d6e616d6c2",
+        "ascApiKeyPath": "./keys/AuthKey_YC9U296452.p8"
       },
       "android": {
         "serviceAccountKeyPath": "./google-play-service-account.json",
